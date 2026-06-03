@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Gulafshan.API/Gulafshan.API.csproj" />
+  <Project Path="Gulafshan.Domain/Gulafshan.Domain.csproj" />
+</Solution>
