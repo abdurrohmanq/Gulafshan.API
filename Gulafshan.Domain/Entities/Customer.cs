@@ -1,5 +1,4 @@
 ﻿using Gulafshan.Domain.Entities.Commons;
-using System.Reflection;
 
 namespace Gulafshan.Domain.Entities
 {

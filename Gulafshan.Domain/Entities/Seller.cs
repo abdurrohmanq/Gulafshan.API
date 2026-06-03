@@ -34,5 +34,7 @@ namespace Gulafshan.Domain.Entities
         // ─── Status ───
         public SellerStatus Status { get; private set; }
         public string? RejectionReason { get; private set; }
+        public Guid StoreId { get; set; }
+        public Store Store { get; set; } = null!;
     }
 }
