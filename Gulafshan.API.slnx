@@ -1,4 +1,7 @@
 <Solution>
-  <Project Path="Gulafshan.API/Gulafshan.API.csproj" />
-  <Project Path="Gulafshan.Domain/Gulafshan.Domain.csproj" />
+  <Project Path="src/BuildingBlocks/Gulafshan.Core/Gulafshan.Core.csproj" />
+  <Project Path="src/Gulafshan.API/Gulafshan.API.csproj" />
+  <Project Path="src/Gulafshan.Application/Gulafshan.Application.csproj" Id="f46ba2c7-efb1-4867-aeab-64ad406ee190" />
+  <Project Path="src/Gulafshan.Domain/Gulafshan.Domain.csproj" />
+  <Project Path="src/Gulafshan.Infrastructure/Gulafshan.Infrastructure.csproj" Id="78a96ab1-3e25-4871-a517-dc037e28526e" />
 </Solution>

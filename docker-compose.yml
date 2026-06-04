@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gulafshan
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: gulafshan
+      MINIO_ROOT_PASSWORD: gulafshan_secret_key_minimum_8_chars
+    volumes:
+      - minio_data:/var/lib/minio/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  minio_data:
