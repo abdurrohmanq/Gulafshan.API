@@ -1,0 +1,77 @@
+﻿using Gulafshan.Domain.Entities.Commons;
+
+namespace Gulafshan.Domain.Entities
+{
+    public sealed class ProductVariant : AuditableEntity
+    {
+        private ProductVariant() { }
+
+        public Guid ProductId { get; private set; }
+        public Product Product { get; private set; } = null!;
+
+        // Identifikator
+        /// <summary>
+        /// (Stock Keeping Unit) — bu seller o'zi bergan mahsulot kodi.
+        /// </summary>
+        public string Sku { get; private set; } = string.Empty;
+
+        // Narx
+        /// <summary>
+        /// Mahsulotning joriy narxi.
+        /// </summary>
+        public decimal Price { get; private set; }
+
+        /// <summary>
+        /// Chegirmadan oldingi narx.
+        /// Agar bu qiymat mavjud bo'lsa va joriy narx undan past bo'lsa,
+        /// mahsulot chegirmada hisoblanadi.
+        /// </summary>
+        public decimal? CompareAtPrice { get; private set; }
+
+        // Stok
+        /// <summary>
+        /// Sellerning omborida qancha mahsulot borligini ko'rsatadi.
+        /// </summary>
+        public int StockQuantity { get; private set; }
+
+        /// <summary>
+        /// Buyurtma qilingan, lekin hali to'lanmagan yoki yetkazilmagan mahsulotlar soni.
+        /// </summary>
+        public int ReservedQuantity { get; private set; }
+
+        // O'simlikka xos
+        /// <summary>
+        /// O'simlikning idish hajmi. Masalan, "9 sm" yoki "14 sm".
+        /// </summary>
+        public string? PotSize { get; private set; }
+
+        /// <summary>
+        /// O'simlikning balandligi santimetrda. Masalan, 30.5 (ya'ni 30.5 sm).
+        /// </summary>
+        public float? HeightCm { get; private set; }
+
+        /// <summary>
+        /// O'simlikning yoshini oylarda. Masalan, 6 (ya'ni 6 oy).
+        /// Bu yoshga qarab o'simlikning parvarish talablari farq qilishi mumkin.
+        /// </summary>
+        public int? AgeMonths { get; private set; }
+
+        // Boshqaruv
+        /// <summary>
+        /// Agar bu mahsulot varianti do'konning asosiy (default) varianti bo'lsa,
+        /// bu qiymat true bo'ladi.
+        /// </summary>
+        public bool IsDefault { get; private set; }
+
+        /// <summary>
+        /// Bu mahsulot varianti hozirda faol (sotuvda) ekanligini ko'rsatadi.
+        /// </summary>
+        public bool IsActive { get; private set; }
+
+        // Hisoblangan
+        public int AvailableQuantity => StockQuantity - ReservedQuantity;
+        public bool IsInStock => AvailableQuantity > 0;
+        public bool HasDiscount => CompareAtPrice.HasValue
+                                   && CompareAtPrice > Price;
+    }
+}

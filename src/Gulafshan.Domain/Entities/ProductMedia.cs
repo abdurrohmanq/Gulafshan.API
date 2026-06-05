@@ -10,23 +10,62 @@ namespace Gulafshan.Domain.Entities
         public Guid ProductId { get; private set; }
         public Product Product { get; private set; } = null!;
 
-        // Image or video
+        /// <summary>
+        /// Bu media turini ko'rsatadi.
+        /// Masalan, rasm (image) yoki video (video).
+        /// </summary>
         public MediaType Type { get; private set; }
 
-        // Object storage dagi yo'llar
+        /// <summary>
+        /// Bu media faylining asl URL manzili.
+        /// Masalan, S3 yoki boshqa object storage xizmatidagi to'liq URL.
+        /// </summary>
         public string OriginalUrl { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// Bu media faylining o'rtacha o'lchamdagi versiyasining URL manzili.
+        /// </summary>
         public string? MediumUrl { get; private set; }
+
+        /// <summary>
+        /// Bu media faylining kichik o'lchamdagi
+        /// </summary>
         public string? ThumbnailUrl { get; private set; }
 
         // Meta
+        /// <summary>
+        /// Bu media faylining alt matni. Asosan rasm uchun ishlatiladi.
+        /// </summary>
         public string? AltText { get; private set; }
+
+        /// <summary>
+        /// Bu media faylining hajmi baytlarda.
+        /// Masalan, 204800 (200 KB) yoki 10485760 (10 MB).
+        /// </summary>
         public long FileSizeBytes { get; private set; }
+
+        /// <summary>
+        /// Bu media faylining o'lchamlari. Asosan rasm uchun ishlatiladi.
+        /// </summary>
         public int? Width { get; private set; }
+
+        /// <summary>
+        /// Bu media faylining o'lchamlari. Asosan rasm uchun ishlatiladi.
+        /// </summary>
         public int? Height { get; private set; }
+        /// <summary>
+        /// Bu media faylining davomiyligi soniyalarda. Asosan video uchun ishlatiladi.
+        /// </summary>
         public int? DurationSeconds { get; private set; }
 
-        // Tartib
+        /// <summary>
+        /// Bu media faylining mahsulot sahifasida ko'rsatilish tartibini belgilaydi.
+        /// </summary>
         public int SortOrder { get; private set; }
+
+        /// <summary>
+        /// Bu media faylining asosiy (primary) ekanligini ko'rsatadi.
+        /// </summary>
         public bool IsPrimary { get; private set; }
 
         // Rasm uchun factory

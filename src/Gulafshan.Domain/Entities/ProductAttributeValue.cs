@@ -8,6 +8,7 @@ namespace Gulafshan.Domain.Entities
     {
         public Guid ProductId { get; private set; }
         public Guid CategoryAttributeId { get; private set; }
+        public CategoryAttribute CategoryAttribute { get; private set; } = null!;
         public string Value { get; private set; } = string.Empty;
 
         private ProductAttributeValue() { }

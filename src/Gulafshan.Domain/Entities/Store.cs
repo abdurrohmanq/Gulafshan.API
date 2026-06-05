@@ -34,5 +34,6 @@ namespace Gulafshan.Domain.Entities
         public string? About { get; set; }
 
         public ICollection<Seller> Sellers { get; set; } = null!;
+        public StoreLogo? Logo { get; set; }
     }
 }

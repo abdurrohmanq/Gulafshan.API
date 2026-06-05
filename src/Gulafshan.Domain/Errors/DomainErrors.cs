@@ -16,6 +16,39 @@ public static class DomainErrors
             Error.NotFound("Product.NotFound", "Mahsulot topilmadi.");
     }
 
+    public static class Store
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Store.NotFound", "Do'kon topilmadi.");
+
+        public static readonly Error LogoNotFound =
+            Error.NotFound("Store.LogoNotFound", "Do'kon logosi topilmadi.");
+    }
+
+    public static class Review
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Review.NotFound", "Sharh topilmadi.");
+    }
+
+    public static class Inquiry
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Inquiry.NotFound", "So'rov topilmadi.");
+
+        public static readonly Error MessageNotFound =
+            Error.NotFound("Inquiry.MessageNotFound", "Xabar topilmadi.");
+    }
+
+    public static class Wishlist
+    {
+        public static readonly Error AlreadyExists =
+            Error.Conflict("Wishlist.AlreadyExists", "Bu mahsulot allaqachon istaklar ro'yxatida mavjud.");
+
+        public static readonly Error NotFound =
+            Error.NotFound("Wishlist.NotFound", "Istaklar ro'yxatida bu mahsulot topilmadi.");
+    }
+
     public static class Media
     {
         public static readonly Error UnsupportedType =
@@ -33,6 +66,22 @@ public static class DomainErrors
         public static readonly Error VideoLimitReached =
             Error.Validation("Media.VideoLimitReached",
                 "Mahsulotga maksimum 2 ta video qo'shish mumkin.");
+
+        public static readonly Error ReviewImageLimitReached =
+            Error.Validation("Media.ReviewImageLimitReached",
+                "Sharhga maksimum 5 ta rasm qo'shish mumkin.");
+
+        public static readonly Error ReviewVideoLimitReached =
+            Error.Validation("Media.ReviewVideoLimitReached",
+                "Sharhga maksimum 1 ta video qo'shish mumkin.");
+
+        public static readonly Error InquiryImageLimitReached =
+            Error.Validation("Media.InquiryImageLimitReached",
+                "Xabarga maksimum 5 ta rasm qo'shish mumkin.");
+
+        public static readonly Error InquiryVideoLimitReached =
+            Error.Validation("Media.InquiryVideoLimitReached",
+                "Xabarga maksimum 1 ta video qo'shish mumkin.");
 
         public static readonly Error NotFound =
             Error.NotFound("Media.NotFound", "Media topilmadi.");

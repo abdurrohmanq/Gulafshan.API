@@ -7,20 +7,61 @@ namespace Gulafshan.Domain.Entities
         public Guid StoreId { get; private set; }
         public Store Store { get; private set; } = null!;
 
-        // Qaysi kategoriya (= o'simlik turi)
+        /// <summary>
+        /// Bu mahsulot qaysi kategoriya (o'simlik turi) ga
+        /// tegishli ekanligini ko'rsatadi.
+        /// </summary>
         public Guid CategoryId { get; private set; }
         public Category Category { get; private set; } = null!;
 
-        // Seller bergan nom va tavsif
+        /// <summary>
+        /// Seller o'zi bergan mahsulot nomi. Masalan, "Monstera Deliciosa" yoki "Ficus Lyrata".
+        /// </summary>
         public string Name { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// URL uchun qulay nom. Masalan, "monstera-deliciosa" yoki "ficus-lyrata".
+        /// </summary>
         public string Slug { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// Seller tomonidan berilgan mahsulotning batafsil tavsifi.
+        /// Masalan, o'simlikning parvarish talablari,
+        /// </summary>
         public string Description { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// Seller tomonidan berilgan mahsulotning qisqacha tavsifi.
+        /// </summary>
         public string ShortDescription { get; private set; } = string.Empty;
 
+        /// <summary>
+        /// Bu mahsulotning "featured" (ajratilgan) ekanligini ko'rsatadi.
+        /// </summary>
         public bool IsFeatured { get; private set; }
+
+        /// <summary>
+        /// Mahsulotning o'rtacha reytingi.
+        /// Bu qiymat mijozlarning berilgan reytinglarining o'rtacha qiymatini ifodalaydi.
+        /// </summary>
         public decimal AverageRating { get; private set; }
+
+        /// <summary>
+        /// Bu mahsulotga berilgan umumiy sharhlar (reytinglar) soni.
+        /// </summary>
         public int ReviewCount { get; private set; }
+
+        /// <summary>
+        /// Bu mahsulotning umumiy ko'rishlar soni.
+        /// Har safar mijoz bu mahsulot sahifasini ko'rganida, bu qiymat oshadi.
+        /// </summary>
         public int ViewCount { get; private set; }
+
+        /// <summary>
+        /// Bu mahsulotga tegishli parvarish qo'llanmasi.
+        /// Masalan, o'simlikning parvarish talablari,
+        /// sug'orish, yorug'lik, namlik va boshqa parametrlar.
+        /// </summary>
         public CareGuide? CareGuide { get; private set; }
 
         private readonly List<ProductMedia> _media = [];

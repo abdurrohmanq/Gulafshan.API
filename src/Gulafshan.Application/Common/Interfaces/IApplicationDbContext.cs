@@ -5,9 +5,17 @@ namespace Gulafshan.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {
+    DbSet<Store> Stores { get; }
+    DbSet<StoreLogo> StoreLogos { get; }
+    DbSet<Seller> Sellers { get; }
     DbSet<Product> Products { get; }
     DbSet<ProductMedia> ProductMedia { get; }
-    DbSet<Seller> Sellers { get; }
+    DbSet<Review> Reviews { get; }
+    DbSet<ReviewMedia> ReviewMedias { get; }
+    DbSet<ProductInquiry> ProductInquiries { get; }
+    DbSet<InquiryMessage> InquiryMessages { get; }
+    DbSet<InquiryMedia> InquiryMedias { get; }
+    DbSet<Wishlist> Wishlists { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

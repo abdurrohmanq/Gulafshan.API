@@ -14,10 +14,20 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<City> Cities => Set<City>();
     public DbSet<Region> Regions => Set<Region>();
     public DbSet<Store> Stores => Set<Store>();
+    public DbSet<StoreLogo> StoreLogos => Set<StoreLogo>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<CategoryAttribute> CategoryAttributes => Set<CategoryAttribute>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductMedia> ProductMedia => Set<ProductMedia>();
     public DbSet<ProductAttributeValue> ProductAttributeValues => Set<ProductAttributeValue>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<CareGuide> CareGuides => Set<CareGuide>();
+    public DbSet<Wishlist> Wishlists => Set<Wishlist>();
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<ReviewMedia> ReviewMedias => Set<ReviewMedia>();
+    public DbSet<ProductInquiry> ProductInquiries => Set<ProductInquiry>();
+    public DbSet<InquiryMessage> InquiryMessages => Set<InquiryMessage>();
+    public DbSet<InquiryMedia> InquiryMedias => Set<InquiryMedia>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

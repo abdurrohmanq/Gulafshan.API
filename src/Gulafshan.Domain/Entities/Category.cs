@@ -7,12 +7,32 @@ namespace Gulafshan.Domain.Entities
         private readonly List<Category> _children = [];
         private readonly List<CategoryAttribute> _filterAttributes = [];
         private Category() { }
+
+        /// <summary>
+        /// Tarifi. Masalan, "Bu kategoriya o'simliklarning umumiy turlarini o'z ichiga oladi."
+        /// yoki "Bu kategoriya ichida Monstera, Ficus va boshqa o'simliklar mavjud."
+        /// </summary>
         public string? Description { get; set; }
         public Guid? ParentId { get; private set; }
         public Category? Parent { get; private set; }
+
+        /// <summary>
+        /// URL uchun qulay nom. Masalan, "plants" yoki "monstera". Bu qiymat URL manzillarida ishlatiladi va
+        /// foydalanuvchilar uchun qulay bo'lishi kerak.
+        /// </summary>
         public string Slug { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// Bu kategoriya sahifalarida va menyularda ko'rsatilish tartibini belgilaydi.
+        /// Kichikroq qiymatlar
+        /// </summary>
         public int SortOrder { get; private set; }
         public bool IsActive { get; private set; }
+
+        /// <summary>
+        /// Bu kategoriya uchun parvarish qo'llanmasi talab qilinadimi yoki yo'qmi.
+        /// Agar true bo'lsa, bu kategoriya uchun parvarish qo'llanmasi talab qilinadi.
+        /// </summary>
         public bool RequiresCareGuide { get; private set; }
 
         // ─── Navigatsiya ───
