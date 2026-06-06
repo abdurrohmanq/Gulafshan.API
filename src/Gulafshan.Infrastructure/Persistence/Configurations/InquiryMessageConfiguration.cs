@@ -8,8 +8,6 @@ internal sealed class InquiryMessageConfiguration : IEntityTypeConfiguration<Inq
 {
     public void Configure(EntityTypeBuilder<InquiryMessage> builder)
     {
-        builder.ToTable("inquiry_messages");
-
         builder.HasKey(m => m.Id);
 
         builder.HasOne(m => m.Inquiry)

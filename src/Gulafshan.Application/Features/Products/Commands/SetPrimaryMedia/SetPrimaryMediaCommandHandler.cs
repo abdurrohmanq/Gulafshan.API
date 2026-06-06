@@ -19,7 +19,7 @@ internal sealed class SetPrimaryMediaCommandHandler(
         if (workContext.StoreId is null)
             return DomainErrors.Auth.SellerRequired;
 
-        var mediaList = await db.ProductMedia
+        var mediaList = await db.ProductMedias
             .Where(m => m.ProductId == request.ProductId)
             .ToListAsync(cancellationToken);
 

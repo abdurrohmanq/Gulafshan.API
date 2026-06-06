@@ -8,8 +8,6 @@ internal sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
 {
     public void Configure(EntityTypeBuilder<Review> builder)
     {
-        builder.ToTable("reviews");
-
         builder.HasKey(r => r.Id);
 
         builder.HasOne(r => r.Customer)

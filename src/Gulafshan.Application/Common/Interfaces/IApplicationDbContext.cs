@@ -5,11 +5,12 @@ namespace Gulafshan.Application.Common.Interfaces;
 
 public interface IApplicationDbContext
 {
+    DbSet<Customer> Customers { get; }
     DbSet<Store> Stores { get; }
     DbSet<StoreLogo> StoreLogos { get; }
     DbSet<Seller> Sellers { get; }
     DbSet<Product> Products { get; }
-    DbSet<ProductMedia> ProductMedia { get; }
+    DbSet<ProductMedia> ProductMedias { get; }
     DbSet<Review> Reviews { get; }
     DbSet<ReviewMedia> ReviewMedias { get; }
     DbSet<ProductInquiry> ProductInquiries { get; }

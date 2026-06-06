@@ -8,8 +8,6 @@ internal sealed class ProductMediaConfiguration : IEntityTypeConfiguration<Produ
 {
     public void Configure(EntityTypeBuilder<ProductMedia> builder)
     {
-        builder.ToTable("product_media");
-
         builder.HasKey(m => m.Id);
 
         builder.HasOne(m => m.Product)

@@ -17,15 +17,9 @@ internal sealed class DatabaseInitializer(
 
         try
         {
-            var pending = await db.Database.GetPendingMigrationsAsync(cancellationToken);
-            var pendingList = pending.ToList();
-
-            if (pendingList.Count > 0)
-            {
-                logger.LogInformation("{Count} ta migration qo'llanilmoqda...", pendingList.Count);
-                await db.Database.MigrateAsync(cancellationToken);
-                logger.LogInformation("Migration muvaffaqiyatli bajarildi");
-            }
+            // MigrateAsync databazani ham yaratadi (mavjud bo'lmasa)
+            await db.Database.MigrateAsync(cancellationToken);
+            logger.LogInformation("Migration muvaffaqiyatli bajarildi");
         }
         catch (Exception ex)
         {

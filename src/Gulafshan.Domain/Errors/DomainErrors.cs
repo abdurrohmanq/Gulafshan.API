@@ -49,6 +49,36 @@ public static class DomainErrors
             Error.NotFound("Wishlist.NotFound", "Istaklar ro'yxatida bu mahsulot topilmadi.");
     }
 
+    public static class Order
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Order.NotFound", "Buyurtma topilmadi.");
+
+        public static readonly Error CannotCancel =
+            Error.Validation("Order.CannotCancel", "Bu buyurtma bekor qilinmaydi.");
+    }
+
+    public static class Customer
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Customer.NotFound", "Mijoz topilmadi.");
+
+        public static readonly Error AlreadyExists =
+            Error.Conflict("Customer.AlreadyExists", "Bu foydalanuvchi allaqachon mijoz sifatida ro'yxatdan o'tgan.");
+    }
+
+    public static class Seller
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Seller.NotFound", "Sotuvchi topilmadi.");
+
+        public static readonly Error AlreadyExists =
+            Error.Conflict("Seller.AlreadyExists", "Bu foydalanuvchi allaqachon sotuvchi sifatida ro'yxatdan o'tgan.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Seller.Forbidden", "Bu amal uchun ruxsat yo'q.");
+    }
+
     public static class Media
     {
         public static readonly Error UnsupportedType =

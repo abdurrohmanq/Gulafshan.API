@@ -1,5 +1,6 @@
 using Gulafshan.Application.Common.Interfaces;
 using Gulafshan.Domain.Entities;
+using Gulafshan.Infrastructure.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gulafshan.Infrastructure.Persistence;
@@ -18,7 +19,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<CategoryAttribute> CategoryAttributes => Set<CategoryAttribute>();
     public DbSet<Product> Products => Set<Product>();
-    public DbSet<ProductMedia> ProductMedia => Set<ProductMedia>();
+    public DbSet<ProductMedia> ProductMedias => Set<ProductMedia>();
     public DbSet<ProductAttributeValue> ProductAttributeValues => Set<ProductAttributeValue>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<CareGuide> CareGuides => Set<CareGuide>();
@@ -28,10 +29,16 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ProductInquiry> ProductInquiries => Set<ProductInquiry>();
     public DbSet<InquiryMessage> InquiryMessages => Set<InquiryMessage>();
     public DbSet<InquiryMedia> InquiryMedias => Set<InquiryMedia>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        modelBuilder.SetSoftDeleteFilter();
+        modelBuilder.ConfigureLocalizableEntities();
     }
 }

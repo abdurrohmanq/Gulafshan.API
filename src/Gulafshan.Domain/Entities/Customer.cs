@@ -1,15 +1,32 @@
-﻿using Gulafshan.Domain.Entities.Commons;
+using Gulafshan.Domain.Entities.Commons;
 
-namespace Gulafshan.Domain.Entities
+namespace Gulafshan.Domain.Entities;
+
+public sealed class Customer : AuditableEntity
 {
-    public class Customer : AuditableEntity
+    private Customer() { }
+
+    public Guid UserId { get; private set; }
+    public string FirstName { get; private set; } = string.Empty;
+    public string LastName { get; private set; } = string.Empty;
+    public string? MiddleName { get; private set; }
+    public Guid? AddressId { get; private set; }
+    public Address? Address { get; private set; }
+
+    public static Customer Create(Guid userId, string firstName, string lastName, string? middleName = null)
+        => new()
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            FirstName = firstName,
+            LastName = lastName,
+            MiddleName = middleName
+        };
+
+    public void Update(string firstName, string lastName, string? middleName)
     {
-        public string FirstName { get; set; } = string.Empty;
-        public string LastName { get; set; } = string.Empty;
-        public string? MiddleName { get; set; }
-        public string PhoneNumber { get; set; } = string.Empty;
-        public Guid UserId { get; set; }
-        public Guid? AddressId { get; set; }
-        public Address? Address { get; set; }
+        FirstName = firstName;
+        LastName = lastName;
+        MiddleName = middleName;
     }
 }

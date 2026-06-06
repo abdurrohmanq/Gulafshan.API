@@ -22,7 +22,7 @@ internal sealed class DeleteProductMediaCommandHandler(
 
         var storeId = workContext.StoreId.Value;
 
-        var media = await db.ProductMedia
+        var media = await db.ProductMedias
             .Include(m => m.Product)
             .FirstOrDefaultAsync(
                 m => m.Id == request.MediaId
@@ -40,12 +40,12 @@ internal sealed class DeleteProductMediaCommandHandler(
 
         await storage.DeleteManyAsync(pathsToDelete, cancellationToken);
 
-        db.ProductMedia.Remove(media);
+        db.ProductMedias.Remove(media);
         await db.SaveChangesAsync(cancellationToken);
 
         if (media.IsPrimary)
         {
-            var remaining = await db.ProductMedia
+            var remaining = await db.ProductMedias
                 .Where(m => m.ProductId == request.ProductId)
                 .OrderBy(m => m.SortOrder)
                 .FirstOrDefaultAsync(cancellationToken);

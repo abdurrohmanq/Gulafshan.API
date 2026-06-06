@@ -8,8 +8,6 @@ internal sealed class InquiryMediaConfiguration : IEntityTypeConfiguration<Inqui
 {
     public void Configure(EntityTypeBuilder<InquiryMedia> builder)
     {
-        builder.ToTable("inquiry_media");
-
         builder.HasKey(m => m.Id);
 
         builder.HasOne(m => m.Message)

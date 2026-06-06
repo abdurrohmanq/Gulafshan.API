@@ -3,9 +3,7 @@ using Gulafshan.Domain.Enums;
 
 namespace Gulafshan.Domain.Entities
 {
-    // ═══════════════════════════════════════════
     // 2. BUYURTMADAN KEYIN — Review (tasdiqlangan sharh)
-    // ═══════════════════════════════════════════
 
     public sealed class Review : AuditableEntity
     {

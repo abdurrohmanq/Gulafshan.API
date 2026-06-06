@@ -8,8 +8,6 @@ internal sealed class ReviewMediaConfiguration : IEntityTypeConfiguration<Review
 {
     public void Configure(EntityTypeBuilder<ReviewMedia> builder)
     {
-        builder.ToTable("review_media");
-
         builder.HasKey(m => m.Id);
 
         builder.HasOne(m => m.Review)

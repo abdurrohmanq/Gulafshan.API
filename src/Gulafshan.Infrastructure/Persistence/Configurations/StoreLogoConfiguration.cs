@@ -8,8 +8,6 @@ internal sealed class StoreLogoConfiguration : IEntityTypeConfiguration<StoreLog
 {
     public void Configure(EntityTypeBuilder<StoreLogo> builder)
     {
-        builder.ToTable("store_logos");
-
         builder.HasKey(l => l.Id);
 
         builder.HasOne(l => l.Store)

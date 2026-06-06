@@ -8,8 +8,6 @@ internal sealed class ProductInquiryConfiguration : IEntityTypeConfiguration<Pro
 {
     public void Configure(EntityTypeBuilder<ProductInquiry> builder)
     {
-        builder.ToTable("product_inquiries");
-
         builder.HasKey(i => i.Id);
 
         builder.HasOne(i => i.Product)

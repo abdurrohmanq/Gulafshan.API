@@ -8,8 +8,6 @@ internal sealed class WishlistConfiguration : IEntityTypeConfiguration<Wishlist>
 {
     public void Configure(EntityTypeBuilder<Wishlist> builder)
     {
-        builder.ToTable("wishlists");
-
         builder.HasKey(w => new { w.CustomerId, w.ProductId });
 
         builder.HasOne(w => w.Customer)

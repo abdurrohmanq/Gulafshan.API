@@ -79,7 +79,7 @@ internal sealed class UploadProductMediaCommandHandler(
                 sortOrder);
         }
 
-        db.ProductMedia.Add(media);
+        db.ProductMedias.Add(media);
         await db.SaveChangesAsync(cancellationToken);
 
         return new UploadProductMediaResponse(
