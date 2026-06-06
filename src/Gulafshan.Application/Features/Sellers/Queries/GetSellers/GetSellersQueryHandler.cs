@@ -15,8 +15,7 @@ internal sealed class GetSellersQueryHandler(IApplicationDbContext db)
         CancellationToken cancellationToken)
     {
         var query = db.Sellers
-            .AsNoTracking()
-            .Where(s => !s.IsDeleted);
+            .AsNoTracking();
 
         if (request.Status.HasValue)
             query = query.Where(s => s.Status == request.Status.Value);

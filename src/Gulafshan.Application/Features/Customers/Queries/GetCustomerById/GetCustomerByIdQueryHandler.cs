@@ -17,17 +17,17 @@ internal sealed class GetCustomerByIdQueryHandler(
         GetCustomerByIdQuery request,
         CancellationToken cancellationToken)
     {
+        if (!workContext.IsAdmin && workContext.CustomerId != request.Id)
+            return Error.Forbidden("Customer.Forbidden", "Bu amalni bajarishga ruxsat yo'q.");
+
         var response = await db.Customers
             .AsNoTracking()
-            .Where(c => c.Id == request.Id && !c.IsDeleted)
+            .Where(c => c.Id == request.Id)
             .Select(c => new CustomerResponse(c.Id, c.UserId, c.FirstName, c.LastName, c.MiddleName, c.CreatedAt))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (response is null)
             return DomainErrors.Customer.NotFound;
-
-        if (!workContext.IsAdmin && workContext.CustomerId != response.Id)
-            return Error.Forbidden("Customer.Forbidden", "Bu amalni bajarishga ruxsat yo'q.");
 
         return response;
     }

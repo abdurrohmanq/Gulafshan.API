@@ -19,7 +19,7 @@ internal sealed class GetSellerByIdQueryHandler(
     {
         var response = await db.Sellers
             .AsNoTracking()
-            .Where(s => s.Id == request.Id && !s.IsDeleted)
+            .Where(s => s.Id == request.Id)
             .Select(s => new SellerResponse(
                 s.Id, s.UserId, s.FirstName, s.LastName, s.MiddleName,
                 s.Phone, s.TelegramUsername, s.AvatarUrl, s.Status, s.StoreId, s.CreatedAt))

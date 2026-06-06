@@ -15,8 +15,7 @@ internal sealed class GetCustomersQueryHandler(IApplicationDbContext db)
         CancellationToken cancellationToken)
     {
         var query = db.Customers
-            .AsNoTracking()
-            .Where(c => !c.IsDeleted);
+            .AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {

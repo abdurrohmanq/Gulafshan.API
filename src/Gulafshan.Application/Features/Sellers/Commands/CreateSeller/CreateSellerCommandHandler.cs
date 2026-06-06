@@ -16,7 +16,7 @@ internal sealed class CreateSellerCommandHandler(IApplicationDbContext db)
         CancellationToken cancellationToken)
     {
         var alreadyExists = await db.Sellers
-            .AnyAsync(s => s.UserId == request.UserId && !s.IsDeleted, cancellationToken);
+            .AnyAsync(s => s.UserId == request.UserId, cancellationToken);
 
         if (alreadyExists)
             return DomainErrors.Seller.AlreadyExists;

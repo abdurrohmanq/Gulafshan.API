@@ -18,7 +18,7 @@ internal sealed class UpdateSellerCommandHandler(
         CancellationToken cancellationToken)
     {
         var seller = await db.Sellers
-            .FirstOrDefaultAsync(s => s.Id == request.Id && !s.IsDeleted, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == request.Id, cancellationToken);
 
         if (seller is null)
             return DomainErrors.Seller.NotFound;
