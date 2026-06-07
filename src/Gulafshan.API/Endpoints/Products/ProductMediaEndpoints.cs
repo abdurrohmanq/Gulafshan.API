@@ -32,15 +32,15 @@ internal sealed class UploadProductMediaEndpoint : IEndpoint
             return result.IsError
                 ? result.Errors.ToProblemDetails()
                 : Results.Created(
-                    $"/api/v1/products/{productId}/media/{result.Value.MediaId}",
-                    result.Value);
+                    $"/api/v1/products/{productId}/media/{result.Value}",
+                    null);
         })
         .WithName("UploadProductMedia")
         .WithTags("Product Media")
         .RequireAuthorization()
         .DisableAntiforgery()
         .Accepts<IFormFile>("multipart/form-data")
-        .Produces<UploadProductMediaResponse>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }

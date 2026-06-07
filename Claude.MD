@@ -43,10 +43,26 @@ API → Application → Domain ← Infrastructure
 - Handlers are `internal sealed class`. Never public.
 - Commands and Queries are `sealed record`. Immutable by design.
 
+### Query Model Rules (STRICT)
+- List queries **must** use `FilteringRequest` (from `Gulafshan.Paging`) as the base record — never define custom `Search`, `PageNumber`, `PageSize` properties.
+- List queries **must** return `ErrorOr<PagedList<TModel>>` — never `PagedResult<T>`, `IEnumerable<T>`, or raw lists.
+- List query handlers **must** use `ToPagedListAsync<TEntity, TModel>(request, projection)` — never manual `Skip`/`Take`/`CountAsync`.
+- Query read models (`*Model`) live in `Features/{Feature}/Queries/Models/` — one file per entity.
+- Query read models are `sealed record` with `init`-only properties — never `private set`, never `set`.
+- GetById queries return `ErrorOr<TModel>` (the same model from `Models/` folder).
+- Endpoints bind list queries with `[AsParameters]` — never map individual query string params manually.
+
 ### CQRS Rules
 - Commands: mutate state, return `Result` or `Result<T>`. Never return raw data.
 - Queries: read-only, return `Result<T>`. Never mutate state.
 - Use MediatR for all dispatch. Controllers/Endpoints only call `_mediator.Send(...)`.
+
+### Command Return Type Rules (STRICT)
+- **Create** commands → `ErrorOr<Guid>` — return only the created entity's Id.
+- **Update** commands → `ErrorOr<Updated>` — return `Result.Updated` on success.
+- **Delete** commands → `ErrorOr<Deleted>` — return `Result.Deleted` on success.
+- Never return full response objects (e.g. `CustomerResponse`) from Create/Update/Delete handlers.
+- Full response objects belong only to Query handlers.
 
 ---
 

@@ -11,9 +11,9 @@ namespace Gulafshan.Application.Features.Wishlists.Commands.AddToWishlist;
 internal sealed class AddToWishlistCommandHandler(
     IApplicationDbContext db,
     IWorkContext workContext)
-    : IRequestHandler<AddToWishlistCommand, ErrorOr<Success>>
+    : IRequestHandler<AddToWishlistCommand, ErrorOr<Created>>
 {
-    public async Task<ErrorOr<Success>> Handle(
+    public async Task<ErrorOr<Created>> Handle(
         AddToWishlistCommand request,
         CancellationToken cancellationToken)
     {
@@ -38,6 +38,6 @@ internal sealed class AddToWishlistCommandHandler(
         db.Wishlists.Add(wishlist);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Result.Success;
+        return Result.Created;
     }
 }

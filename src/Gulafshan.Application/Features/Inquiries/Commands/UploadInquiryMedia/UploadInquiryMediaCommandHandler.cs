@@ -14,9 +14,9 @@ internal sealed class UploadInquiryMediaCommandHandler(
     IApplicationDbContext db,
     IStorageService storage,
     IWorkContext workContext)
-    : IRequestHandler<UploadInquiryMediaCommand, ErrorOr<UploadInquiryMediaResponse>>
+    : IRequestHandler<UploadInquiryMediaCommand, ErrorOr<Guid>>
 {
-    public async Task<ErrorOr<UploadInquiryMediaResponse>> Handle(
+    public async Task<ErrorOr<Guid>> Handle(
         UploadInquiryMediaCommand request,
         CancellationToken cancellationToken)
     {
@@ -81,10 +81,6 @@ internal sealed class UploadInquiryMediaCommandHandler(
         db.InquiryMedias.Add(media);
         await db.SaveChangesAsync(cancellationToken);
 
-        return new UploadInquiryMediaResponse(
-            media.Id,
-            media.OriginalUrl,
-            media.ThumbnailUrl,
-            media.Type);
+        return media.Id;
     }
 }

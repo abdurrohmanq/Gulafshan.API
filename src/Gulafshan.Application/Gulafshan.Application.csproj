@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\Gulafshan.Paging\Gulafshan.Paging.csproj" />
     <ProjectReference Include="..\Gulafshan.Domain\Gulafshan.Domain.csproj" />
     <ProjectReference Include="..\BuildingBlocks\Gulafshan.Core\Gulafshan.Core.csproj" />
   </ItemGroup>

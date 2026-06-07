@@ -12,9 +12,9 @@ internal sealed class UploadStoreLogoCommandHandler(
     IApplicationDbContext db,
     IStorageService storage,
     IWorkContext workContext)
-    : IRequestHandler<UploadStoreLogoCommand, ErrorOr<UploadStoreLogoResponse>>
+    : IRequestHandler<UploadStoreLogoCommand, ErrorOr<Guid>>
 {
-    public async Task<ErrorOr<UploadStoreLogoResponse>> Handle(
+    public async Task<ErrorOr<Guid>> Handle(
         UploadStoreLogoCommand request,
         CancellationToken cancellationToken)
     {
@@ -55,11 +55,7 @@ internal sealed class UploadStoreLogoCommandHandler(
         db.StoreLogos.Add(logo);
         await db.SaveChangesAsync(cancellationToken);
 
-        return new UploadStoreLogoResponse(
-            logo.Id,
-            logo.OriginalUrl,
-            logo.MediumUrl,
-            logo.ThumbnailUrl);
+        return logo.Id;
     }
 
     private async Task DeleteLogoFilesAsync(StoreLogo logo, CancellationToken cancellationToken)

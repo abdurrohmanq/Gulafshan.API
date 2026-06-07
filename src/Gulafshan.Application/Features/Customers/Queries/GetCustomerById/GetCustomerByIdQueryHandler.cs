@@ -1,6 +1,6 @@
 using ErrorOr;
 using Gulafshan.Application.Common.Interfaces;
-using Gulafshan.Application.Features.Customers.Common;
+using Gulafshan.Application.Features.Customers.Queries.Models;
 using Gulafshan.Core.WorkContexts;
 using Gulafshan.Domain.Errors;
 using MediatR;
@@ -11,9 +11,9 @@ namespace Gulafshan.Application.Features.Customers.Queries.GetCustomerById;
 internal sealed class GetCustomerByIdQueryHandler(
     IApplicationDbContext db,
     IWorkContext workContext)
-    : IRequestHandler<GetCustomerByIdQuery, ErrorOr<CustomerResponse>>
+    : IRequestHandler<GetCustomerByIdQuery, ErrorOr<CustomerModel>>
 {
-    public async Task<ErrorOr<CustomerResponse>> Handle(
+    public async Task<ErrorOr<CustomerModel>> Handle(
         GetCustomerByIdQuery request,
         CancellationToken cancellationToken)
     {
@@ -23,7 +23,15 @@ internal sealed class GetCustomerByIdQueryHandler(
         var response = await db.Customers
             .AsNoTracking()
             .Where(c => c.Id == request.Id)
-            .Select(c => new CustomerResponse(c.Id, c.UserId, c.FirstName, c.LastName, c.MiddleName, c.CreatedAt))
+            .Select(c => new CustomerModel
+            {
+                Id = c.Id,
+                UserId = c.UserId,
+                FirstName = c.FirstName,
+                LastName = c.LastName,
+                MiddleName = c.MiddleName,
+                AddressId = c.AddressId
+            })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (response is null)

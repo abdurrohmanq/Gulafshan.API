@@ -1,6 +1,5 @@
 using ErrorOr;
 using Gulafshan.Application.Common.Interfaces;
-using Gulafshan.Application.Features.Sellers.Common;
 using Gulafshan.Domain.Entities;
 using Gulafshan.Domain.Errors;
 using MediatR;
@@ -9,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Gulafshan.Application.Features.Sellers.Commands.CreateSeller;
 
 internal sealed class CreateSellerCommandHandler(IApplicationDbContext db)
-    : IRequestHandler<CreateSellerCommand, ErrorOr<SellerResponse>>
+    : IRequestHandler<CreateSellerCommand, ErrorOr<Guid>>
 {
-    public async Task<ErrorOr<SellerResponse>> Handle(
+    public async Task<ErrorOr<Guid>> Handle(
         CreateSellerCommand request,
         CancellationToken cancellationToken)
     {
@@ -38,10 +37,6 @@ internal sealed class CreateSellerCommandHandler(IApplicationDbContext db)
         db.Sellers.Add(seller);
         await db.SaveChangesAsync(cancellationToken);
 
-        return ToResponse(seller);
+        return seller.Id;
     }
-
-    private static SellerResponse ToResponse(Seller seller)
-        => new(seller.Id, seller.UserId, seller.FirstName, seller.LastName, seller.MiddleName,
-               seller.Phone, seller.TelegramUsername, seller.AvatarUrl, seller.Status, seller.StoreId, seller.CreatedAt);
 }

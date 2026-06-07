@@ -26,14 +26,14 @@ internal sealed class UploadStoreLogoEndpoint : IEndpoint
 
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/stores/logo", result.Value);
+                : Results.Created($"/api/v1/stores/logo/{result.Value}", null);
         })
         .WithName("UploadStoreLogo")
         .WithTags("Store Logo")
         .RequireAuthorization()
         .DisableAntiforgery()
         .Accepts<IFormFile>("multipart/form-data")
-        .Produces<UploadStoreLogoResponse>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }

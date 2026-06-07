@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+
+    <!-- NuGet package metadata -->
+    <PackageId>Gulafshan.Client</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>abdurrohmanq</Authors>
+    <Company>Gulafshan</Company>
+    <Description>HTTP client library for the Gulafshan API. Provides typed methods to retrieve customer and seller identity data by user ID.</Description>
+    <PackageTags>gulafshan;http-client;api-client</PackageTags>
+
+    <!-- License -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+
+    <!-- README shown on nuget.org -->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.10" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.4" />
+  </ItemGroup>
+
+  <!-- Include LICENSE and README in the NuGet package -->
+  <ItemGroup>
+    <None Include="LICENSE" Pack="true" PackagePath="" />
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>

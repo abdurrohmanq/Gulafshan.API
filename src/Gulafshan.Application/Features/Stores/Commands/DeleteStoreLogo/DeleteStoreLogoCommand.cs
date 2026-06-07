@@ -3,4 +3,4 @@ using MediatR;
 
 namespace Gulafshan.Application.Features.Stores.Commands.DeleteStoreLogo;
 
-public sealed record DeleteStoreLogoCommand : IRequest<ErrorOr<Success>>;
+public sealed record DeleteStoreLogoCommand : IRequest<ErrorOr<Deleted>>;

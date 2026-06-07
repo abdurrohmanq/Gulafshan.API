@@ -10,9 +10,9 @@ namespace Gulafshan.Application.Features.Products.Commands.ReorderProductMedia;
 internal sealed class ReorderProductMediaCommandHandler(
     IApplicationDbContext db,
     IWorkContext workContext)
-    : IRequestHandler<ReorderProductMediaCommand, ErrorOr<Success>>
+    : IRequestHandler<ReorderProductMediaCommand, ErrorOr<Updated>>
 {
-    public async Task<ErrorOr<Success>> Handle(
+    public async Task<ErrorOr<Updated>> Handle(
         ReorderProductMediaCommand request,
         CancellationToken cancellationToken)
     {
@@ -38,6 +38,6 @@ internal sealed class ReorderProductMediaCommandHandler(
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        return Result.Success;
+        return Result.Updated;
     }
 }

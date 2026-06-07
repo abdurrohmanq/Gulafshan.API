@@ -1,5 +1,4 @@
 using ErrorOr;
-using Gulafshan.Application.Features.Sellers.Common;
 using Gulafshan.Domain.Enums;
 using MediatR;
 
@@ -20,4 +19,4 @@ public sealed record UpdateSellerCommand(
     string? Pinfl,
     string? BankName,
     string? BankCardNumber,
-    string? BankCardHolderName) : IRequest<ErrorOr<SellerResponse>>;
+    string? BankCardHolderName) : IRequest<ErrorOr<Updated>>;

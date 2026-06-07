@@ -1,7 +1,12 @@
 <Solution>
-  <Project Path="src/BuildingBlocks/Gulafshan.Core/Gulafshan.Core.csproj" />
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Gulafshan.Core/Gulafshan.Core.csproj" />
+    <Project Path="src/BuildingBlocks/Gulafshan.Paging.AutoMapper/Gulafshan.Paging.AutoMapper.csproj" Id="2806ba14-7e3b-48ea-b9b3-ac9941bd93d2" />
+    <Project Path="src/BuildingBlocks/Gulafshan.Paging/Gulafshan.Paging.csproj" Id="00fdea84-dd93-43af-b3d3-576c2b581d62" />
+  </Folder>
   <Project Path="src/Gulafshan.API/Gulafshan.API.csproj" />
   <Project Path="src/Gulafshan.Application/Gulafshan.Application.csproj" Id="f46ba2c7-efb1-4867-aeab-64ad406ee190" />
+  <Project Path="src/Gulafshan.Client/Gulafshan.Client.csproj" Id="4a782595-c757-4e4e-939b-555b8515214c" />
   <Project Path="src/Gulafshan.Domain/Gulafshan.Domain.csproj" />
   <Project Path="src/Gulafshan.Infrastructure/Gulafshan.Infrastructure.csproj" Id="78a96ab1-3e25-4871-a517-dc037e28526e" />
 </Solution>

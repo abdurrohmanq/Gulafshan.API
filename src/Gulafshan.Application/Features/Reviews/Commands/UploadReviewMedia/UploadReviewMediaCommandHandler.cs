@@ -14,9 +14,9 @@ internal sealed class UploadReviewMediaCommandHandler(
     IApplicationDbContext db,
     IStorageService storage,
     IWorkContext workContext)
-    : IRequestHandler<UploadReviewMediaCommand, ErrorOr<UploadReviewMediaResponse>>
+    : IRequestHandler<UploadReviewMediaCommand, ErrorOr<Guid>>
 {
-    public async Task<ErrorOr<UploadReviewMediaResponse>> Handle(
+    public async Task<ErrorOr<Guid>> Handle(
         UploadReviewMediaCommand request,
         CancellationToken cancellationToken)
     {
@@ -77,10 +77,6 @@ internal sealed class UploadReviewMediaCommandHandler(
         db.ReviewMedias.Add(media);
         await db.SaveChangesAsync(cancellationToken);
 
-        return new UploadReviewMediaResponse(
-            media.Id,
-            media.OriginalUrl,
-            media.ThumbnailUrl,
-            media.Type);
+        return media.Id;
     }
 }

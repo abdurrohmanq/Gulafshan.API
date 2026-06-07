@@ -18,7 +18,7 @@ internal sealed class AddToWishlistEndpoint : IEndpoint
 
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/wishlists/{productId}", null);
+                : Results.NoContent();
         })
         .WithName("AddToWishlist")
         .WithTags("Wishlist")

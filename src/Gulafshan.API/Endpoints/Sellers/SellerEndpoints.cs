@@ -3,8 +3,11 @@ using Gulafshan.Application.Features.Sellers.Commands.CreateSeller;
 using Gulafshan.Application.Features.Sellers.Commands.DeleteSeller;
 using Gulafshan.Application.Features.Sellers.Commands.UpdateSeller;
 using Gulafshan.Application.Features.Sellers.Queries.GetSellerById;
+using Gulafshan.Application.Features.Sellers.Queries.GetSellerIdsByUserId;
 using Gulafshan.Application.Features.Sellers.Queries.GetSellers;
+using Gulafshan.Application.Features.Sellers.Queries.Models;
 using Gulafshan.Domain.Enums;
+using Gulafshan.Paging;
 using MediatR;
 
 namespace Gulafshan.API.Endpoints.Sellers;
@@ -21,12 +24,12 @@ internal sealed class CreateSellerEndpoint : IEndpoint
             var result = await sender.Send(command, ct);
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/sellers/{result.Value.Id}", result.Value);
+                : Results.Created($"/api/v1/sellers/{result.Value}", null);
         })
         .WithName("CreateSeller")
         .WithTags("Sellers")
         .RequireAuthorization()
-        .Produces<CreateSellerCommand>(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status409Conflict)
         .ProducesProblem(StatusCodes.Status404NotFound);
@@ -60,15 +63,12 @@ internal sealed class GetSellersEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/v1/sellers", async (
-            string? search,
-            SellerStatus? status,
-            int pageNumber,
-            int pageSize,
+        app.MapPost("/api/v1/sellers/list", async (
+            GetSellersQuery query,
             ISender sender,
             CancellationToken ct) =>
         {
-            var result = await sender.Send(new GetSellersQuery(search, status, pageNumber, pageSize), ct);
+            var result = await sender.Send(query, ct);
             return result.IsError
                 ? result.Errors.ToProblemDetails()
                 : Results.Ok(result.Value);
@@ -76,7 +76,7 @@ internal sealed class GetSellersEndpoint : IEndpoint
         .WithName("GetSellers")
         .WithTags("Sellers")
         .RequireAuthorization()
-        .Produces<GetSellersQuery>(StatusCodes.Status200OK)
+        .Produces<PagedList<SellerModel>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
@@ -102,12 +102,12 @@ internal sealed class UpdateSellerEndpoint : IEndpoint
             var result = await sender.Send(command, ct);
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Ok(result.Value);
+                : Results.NoContent();
         })
         .WithName("UpdateSeller")
         .WithTags("Sellers")
         .RequireAuthorization()
-        .Produces<UpdateSellerCommand>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status204NoContent)
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status403Forbidden);
@@ -136,6 +136,30 @@ internal sealed class DeleteSellerEndpoint : IEndpoint
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
+
+internal sealed class GetSellerIdsByUserIdEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/v1/sellers/user/{userId:guid}", async (
+            Guid userId,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetSellerIdsByUserIdQuery(userId), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(new SellerIdsResponse(result.Value.SellerId, result.Value.StoreId));
+        })
+        .WithName("GetSellerIdsByUserId")
+        .WithTags("Sellers")
+        .RequireAuthorization()
+        .Produces<SellerIdsResponse>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed record SellerIdsResponse(Guid SellerId, Guid StoreId);
 
 internal sealed record UpdateSellerRequest(
     string FirstName,

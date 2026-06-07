@@ -14,9 +14,9 @@ internal sealed class UploadProductMediaCommandHandler(
     IApplicationDbContext db,
     IStorageService storage,
     IWorkContext workContext)
-    : IRequestHandler<UploadProductMediaCommand, ErrorOr<UploadProductMediaResponse>>
+    : IRequestHandler<UploadProductMediaCommand, ErrorOr<Guid>>
 {
-    public async Task<ErrorOr<UploadProductMediaResponse>> Handle(
+    public async Task<ErrorOr<Guid>> Handle(
         UploadProductMediaCommand request,
         CancellationToken cancellationToken)
     {
@@ -82,10 +82,6 @@ internal sealed class UploadProductMediaCommandHandler(
         db.ProductMedias.Add(media);
         await db.SaveChangesAsync(cancellationToken);
 
-        return new UploadProductMediaResponse(
-            media.Id,
-            media.OriginalUrl,
-            media.ThumbnailUrl,
-            media.Type);
+        return media.Id;
     }
 }

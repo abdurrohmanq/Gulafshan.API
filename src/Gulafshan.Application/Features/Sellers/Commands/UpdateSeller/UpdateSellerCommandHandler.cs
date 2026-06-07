@@ -1,6 +1,5 @@
 using ErrorOr;
 using Gulafshan.Application.Common.Interfaces;
-using Gulafshan.Application.Features.Sellers.Common;
 using Gulafshan.Core.WorkContexts;
 using Gulafshan.Domain.Errors;
 using MediatR;
@@ -11,9 +10,9 @@ namespace Gulafshan.Application.Features.Sellers.Commands.UpdateSeller;
 internal sealed class UpdateSellerCommandHandler(
     IApplicationDbContext db,
     IWorkContext workContext)
-    : IRequestHandler<UpdateSellerCommand, ErrorOr<SellerResponse>>
+    : IRequestHandler<UpdateSellerCommand, ErrorOr<Updated>>
 {
-    public async Task<ErrorOr<SellerResponse>> Handle(
+    public async Task<ErrorOr<Updated>> Handle(
         UpdateSellerCommand request,
         CancellationToken cancellationToken)
     {
@@ -35,7 +34,6 @@ internal sealed class UpdateSellerCommandHandler(
 
         await db.SaveChangesAsync(cancellationToken);
 
-        return new SellerResponse(seller.Id, seller.UserId, seller.FirstName, seller.LastName, seller.MiddleName,
-            seller.Phone, seller.TelegramUsername, seller.AvatarUrl, seller.Status, seller.StoreId, seller.CreatedAt);
+        return Result.Updated;
     }
 }

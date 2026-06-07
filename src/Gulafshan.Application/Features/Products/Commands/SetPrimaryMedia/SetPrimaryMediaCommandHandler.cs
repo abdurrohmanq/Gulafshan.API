@@ -10,9 +10,9 @@ namespace Gulafshan.Application.Features.Products.Commands.SetPrimaryMedia;
 internal sealed class SetPrimaryMediaCommandHandler(
     IApplicationDbContext db,
     IWorkContext workContext)
-    : IRequestHandler<SetPrimaryMediaCommand, ErrorOr<Success>>
+    : IRequestHandler<SetPrimaryMediaCommand, ErrorOr<Updated>>
 {
-    public async Task<ErrorOr<Success>> Handle(
+    public async Task<ErrorOr<Updated>> Handle(
         SetPrimaryMediaCommand request,
         CancellationToken cancellationToken)
     {
@@ -33,6 +33,6 @@ internal sealed class SetPrimaryMediaCommandHandler(
         target.SetAsPrimary();
 
         await db.SaveChangesAsync(cancellationToken);
-        return Result.Success;
+        return Result.Updated;
     }
 }

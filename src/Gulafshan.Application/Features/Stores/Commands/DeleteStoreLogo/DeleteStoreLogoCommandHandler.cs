@@ -11,9 +11,9 @@ internal sealed class DeleteStoreLogoCommandHandler(
     IApplicationDbContext db,
     IStorageService storage,
     IWorkContext workContext)
-    : IRequestHandler<DeleteStoreLogoCommand, ErrorOr<Success>>
+    : IRequestHandler<DeleteStoreLogoCommand, ErrorOr<Deleted>>
 {
-    public async Task<ErrorOr<Success>> Handle(
+    public async Task<ErrorOr<Deleted>> Handle(
         DeleteStoreLogoCommand request,
         CancellationToken cancellationToken)
     {
@@ -44,7 +44,7 @@ internal sealed class DeleteStoreLogoCommandHandler(
         db.StoreLogos.Remove(logo);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Result.Success;
+        return Result.Deleted;
     }
 
     private static string? ExtractPath(string? url)
