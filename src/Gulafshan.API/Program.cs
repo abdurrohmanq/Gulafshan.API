@@ -2,6 +2,7 @@ using Gulafshan.API.Extensions;
 using Gulafshan.Application;
 using Gulafshan.Core.Extensions;
 using Gulafshan.Infrastructure;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +17,19 @@ builder.Services.AddEndpoints();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
+{
     app.MapOpenApi();
+    app.MapScalarApiReference(options =>
+    {
+        options.Title = "Gulafshan API";
+        options.Theme = ScalarTheme.Moon;
+        options.DefaultHttpClient = new(ScalarTarget.CSharp, ScalarClient.HttpClient);
+        options.Authentication = new ScalarAuthenticationOptions
+        {
+            PreferredSecuritySchemes = ["Bearer"]
+        };
+    });
+}
 
 app.UseGulafashanCore();
 app.UseHttpsRedirection();

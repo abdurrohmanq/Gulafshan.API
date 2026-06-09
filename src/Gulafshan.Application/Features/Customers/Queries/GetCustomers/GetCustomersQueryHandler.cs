@@ -15,7 +15,7 @@ internal sealed class GetCustomersQueryHandler(IApplicationDbContext db)
         GetCustomersQuery request,
         CancellationToken cancellationToken)
     {
-        return await db.Customers
+        var result = await db.Customers
             .AsNoTracking()
             .ToPagedListAsync<Customer, CustomerModel>(
                 request,
@@ -28,5 +28,7 @@ internal sealed class GetCustomersQueryHandler(IApplicationDbContext db)
                     MiddleName = c.MiddleName,
                     AddressId = c.AddressId
                 }));
+
+        return result;
     }
 }

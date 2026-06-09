@@ -3,6 +3,7 @@ using Gulafshan.Infrastructure.Persistence;
 using Gulafshan.Infrastructure.Persistence.Seeders;
 using Gulafshan.Infrastructure.Settings;
 using Gulafshan.Infrastructure.Storage;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +19,8 @@ public static class DependencyInjection
     {
         services
             .AddPersistence(configuration)
-            .AddStorage(configuration);
+            .AddStorage(configuration)
+            .AddJwtAuthentication(configuration);
 
         return services;
     }
@@ -61,6 +63,37 @@ public static class DependencyInjection
 
         services.AddScoped<IStorageService, MinioStorageService>();
         services.AddHostedService<StorageInitializer>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddJwtAuthentication(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var jwtSettings = configuration
+            .GetSection(JwtSettings.SectionName)
+            .Get<JwtSettings>()!;
+
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                // Authority triggers automatic OIDC discovery:
+                //   1. Fetches {Authority}/.well-known/openid-configuration
+                //   2. Reads jwks_uri from the discovery document
+                //   3. Downloads the RSA public key and caches it
+                //   4. Re-fetches the key automatically on rotation (MetadataAddress refresh)
+                // No shared secret — private key never leaves the Identity service.
+                options.Authority = jwtSettings.Authority;
+                options.Audience = jwtSettings.Audience;
+                options.RequireHttpsMetadata = jwtSettings.RequireHttpsMetadata;
+                options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
+            });
+
+        services.AddAuthorization();
 
         return services;
     }
