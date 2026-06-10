@@ -1,39 +1,78 @@
-﻿using Gulafshan.Domain.Entities.Commons;
+using Gulafshan.Domain.Entities.Commons;
 
 namespace Gulafshan.Domain.Entities
 {
     public class Store : AuditableEntity
     {
-        /// <summary>
-        /// Название магазина
-        /// </summary>
-        public string Name { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
+        private Store() { }
 
         /// <summary>
-        /// Уникальный идентификатор для URL, например: "my-store"
+        /// Do'kon nomi
         /// </summary>
-        public string Slug { get; set; } = string.Empty;
-        public Guid AddressId { get; set; }
-        public Address Address { get; set; } = null!;
+        public string Name { get; private set; } = string.Empty;
+        public string Description { get; private set; } = string.Empty;
 
         /// <summary>
-        /// Номер телефона основной
+        /// URL uchun unikal identifikator, masalan: "my-store"
         /// </summary>
-        public string PhoneNumber { get; set; } = string.Empty;
-        public bool IsActive { get; set; }
+        public string Slug { get; private set; } = string.Empty;
+        public Guid AddressId { get; private set; }
+        public Address Address { get; private set; } = null!;
 
         /// <summary>
-        /// Электрон почта
+        /// Asosiy telefon raqami
         /// </summary>
-        public string? Email { get; set; }
+        public string PhoneNumber { get; private set; } = string.Empty;
+        public bool IsActive { get; private set; }
 
         /// <summary>
-        /// О нас (HTML Editor)
+        /// Elektron pochta
         /// </summary>
-        public string? About { get; set; }
+        public string? Email { get; private set; }
 
-        public ICollection<Seller> Sellers { get; set; } = null!;
-        public StoreLogo? Logo { get; set; }
+        /// <summary>
+        /// Biz haqimizda (HTML Editor)
+        /// </summary>
+        public string? About { get; private set; }
+
+        public ICollection<Seller> Sellers { get; private set; } = [];
+        public StoreLogo? Logo { get; private set; }
+
+        public static Store Create(
+            string name,
+            string description,
+            string slug,
+            string phoneNumber,
+            string? email,
+            string? about)
+            => new()
+            {
+                Id = Guid.NewGuid(),
+                Name = name,
+                Description = description,
+                Slug = slug,
+                PhoneNumber = phoneNumber,
+                Email = email,
+                About = about,
+                IsActive = true
+            };
+
+        public void Update(
+            string name,
+            string description,
+            string slug,
+            string phoneNumber,
+            string? email,
+            string? about)
+        {
+            Name = name;
+            Description = description;
+            Slug = slug;
+            PhoneNumber = phoneNumber;
+            Email = email;
+            About = about;
+        }
+
+        public void SetAddress(Guid addressId) => AddressId = addressId;
     }
 }

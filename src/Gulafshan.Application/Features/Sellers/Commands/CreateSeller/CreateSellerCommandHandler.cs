@@ -1,5 +1,6 @@
 using ErrorOr;
 using Gulafshan.Application.Common.Interfaces;
+using Gulafshan.Core.WorkContexts;
 using Gulafshan.Domain.Entities;
 using Gulafshan.Domain.Errors;
 using MediatR;
@@ -7,15 +8,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gulafshan.Application.Features.Sellers.Commands.CreateSeller;
 
-internal sealed class CreateSellerCommandHandler(IApplicationDbContext db)
+internal sealed class CreateSellerCommandHandler(
+    IApplicationDbContext db,
+    IWorkContext workContext)
     : IRequestHandler<CreateSellerCommand, ErrorOr<Guid>>
 {
     public async Task<ErrorOr<Guid>> Handle(
         CreateSellerCommand request,
         CancellationToken cancellationToken)
     {
+        var userId = workContext.UserId;
+
         var alreadyExists = await db.Sellers
-            .AnyAsync(s => s.UserId == request.UserId, cancellationToken);
+            .AnyAsync(s => s.UserId == userId, cancellationToken);
 
         if (alreadyExists)
             return DomainErrors.Seller.AlreadyExists;
@@ -27,7 +32,7 @@ internal sealed class CreateSellerCommandHandler(IApplicationDbContext db)
             return DomainErrors.Store.NotFound;
 
         var seller = Seller.Create(
-            request.UserId,
+            userId,
             request.FirstName,
             request.LastName,
             request.MiddleName,

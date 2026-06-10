@@ -13,15 +13,15 @@ internal sealed class DeleteSellerCommandHandler(IApplicationDbContext db)
         DeleteSellerCommand request,
         CancellationToken cancellationToken)
     {
-        var seller = await db.Sellers
-            .FirstOrDefaultAsync(s => s.Id == request.Id, cancellationToken);
+        // Single round trip: UPDATE returns 0 if not found (global filter excludes already-deleted rows).
+        var affected = await db.Sellers
+            .Where(s => s.Id == request.Id)
+            .ExecuteUpdateAsync(
+                calls => calls.SetProperty(s => s.IsDeleted, true),
+                cancellationToken);
 
-        if (seller is null)
-            return DomainErrors.Seller.NotFound;
-
-        seller.IsDeleted = true;
-        await db.SaveChangesAsync(cancellationToken);
-
-        return Result.Deleted;
+        return affected == 0
+            ? DomainErrors.Seller.NotFound
+            : Result.Deleted;
     }
 }

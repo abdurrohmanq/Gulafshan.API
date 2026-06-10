@@ -8,12 +8,50 @@ public static class DomainErrors
     {
         public static readonly Error SellerRequired =
             Error.Forbidden("Auth.SellerRequired", "Bu amal uchun seller huquqi talab qilinadi.");
+
+        public static readonly Error AdminRequired =
+            Error.Forbidden("Auth.AdminRequired", "Bu amal uchun admin huquqi talab qilinadi.");
+    }
+
+    public static class Category
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Category.NotFound", "Kategoriya topilmadi.");
+
+        public static readonly Error ParentNotFound =
+            Error.NotFound("Category.ParentNotFound", "Ota kategoriya topilmadi.");
+
+        public static readonly Error SlugAlreadyExists =
+            Error.Conflict("Category.SlugAlreadyExists", "Bu slug bilan kategoriya allaqachon mavjud.");
+
+        public static readonly Error CircularParent =
+            Error.Validation("Category.CircularParent",
+                "Kategoriya o'zini yoki o'z bolasini ota kategoriya qilib olishi mumkin emas.");
+
+        public static readonly Error HasChildren =
+            Error.Conflict("Category.HasChildren", "Bolalari bor kategoriyani o'chirish mumkin emas.");
+
+        public static readonly Error HasProducts =
+            Error.Conflict("Category.HasProducts", "Mahsulotlari bor kategoriyani o'chirish mumkin emas.");
+
+        public static readonly Error NotActive =
+            Error.Validation("Category.NotActive", "Bu kategoriya faol emas.");
     }
 
     public static class Product
     {
         public static readonly Error NotFound =
             Error.NotFound("Product.NotFound", "Mahsulot topilmadi.");
+
+        public static readonly Error SlugAlreadyExists =
+            Error.Conflict("Product.SlugAlreadyExists", "Bu slug bilan mahsulot allaqachon mavjud.");
+
+        public static readonly Error CareGuideRequired =
+            Error.Validation("Product.CareGuideRequired",
+                "Bu kategoriya uchun parvarish qo'llanmasi majburiy.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Product.Forbidden", "Bu mahsulot ustida amal bajarish uchun ruxsat yo'q.");
     }
 
     public static class Store
@@ -23,6 +61,21 @@ public static class DomainErrors
 
         public static readonly Error LogoNotFound =
             Error.NotFound("Store.LogoNotFound", "Do'kon logosi topilmadi.");
+
+        public static readonly Error SlugAlreadyExists =
+            Error.Conflict("Store.SlugAlreadyExists", "Bu slug bilan do'kon allaqachon mavjud.");
+
+        public static readonly Error HasSellers =
+            Error.Conflict("Store.HasSellers", "Sotuvchilari bor do'konni o'chirish mumkin emas.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Store.Forbidden", "Bu do'kon ustida amal bajarish uchun ruxsat yo'q.");
+    }
+
+    public static class City
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("City.NotFound", "Shahar topilmadi.");
     }
 
     public static class Review

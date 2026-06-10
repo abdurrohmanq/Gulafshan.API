@@ -1,6 +1,11 @@
+using System.Net.Http.Headers;
+using System.Text;
 using Gulafshan.Application.Common.Interfaces;
+using Gulafshan.Infrastructure.Outbox;
 using Gulafshan.Infrastructure.Persistence;
+using Gulafshan.Infrastructure.Persistence.Interceptors;
 using Gulafshan.Infrastructure.Persistence.Seeders;
+using Gulafshan.Infrastructure.Search;
 using Gulafshan.Infrastructure.Settings;
 using Gulafshan.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -20,6 +25,7 @@ public static class DependencyInjection
         services
             .AddPersistence(configuration)
             .AddStorage(configuration)
+            .AddSearch(configuration)
             .AddJwtAuthentication(configuration);
 
         return services;
@@ -29,16 +35,54 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseNpgsql(
-                configuration.GetConnectionString("DefaultConnection"),
-                o => o.UseNetTopologySuite()));
+        services.AddSingleton<OutboxSignal>();
+        services.AddSingleton<ConvertDomainEventsToOutboxInterceptor>();
+
+        services.AddDbContext<ApplicationDbContext>((sp, options) =>
+            options
+                .UseNpgsql(
+                    configuration.GetConnectionString("DefaultConnection"),
+                    o => o.UseNetTopologySuite())
+                .AddInterceptors(sp.GetRequiredService<ConvertDomainEventsToOutboxInterceptor>()));
 
         services.AddScoped<IApplicationDbContext>(sp =>
             sp.GetRequiredService<ApplicationDbContext>());
 
         services.AddScoped<DataSeeder>();
         services.AddHostedService<DatabaseInitializer>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddSearch(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var settings = configuration
+            .GetSection(ElasticsearchSettings.SectionName)
+            .Get<ElasticsearchSettings>() ?? new ElasticsearchSettings();
+
+        services.Configure<ElasticsearchSettings>(
+            configuration.GetSection(ElasticsearchSettings.SectionName));
+
+        services.AddHttpClient(ElasticConstants.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri(settings.Uri);
+
+            if (!string.IsNullOrWhiteSpace(settings.Username))
+            {
+                var token = Convert.ToBase64String(
+                    Encoding.UTF8.GetBytes($"{settings.Username}:{settings.Password}"));
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Basic", token);
+            }
+        });
+
+        services.AddScoped<IProductIndexer, ElasticProductIndexer>();
+        services.AddScoped<IProductSearchService, ElasticProductSearchService>();
+
+        services.AddHostedService<ProductSearchIndexInitializer>();
+        services.AddHostedService<OutboxProcessor>();
 
         return services;
     }

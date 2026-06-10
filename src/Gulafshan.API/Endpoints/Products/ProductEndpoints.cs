@@ -1,0 +1,164 @@
+using Gulafshan.API.Extensions;
+using Gulafshan.Application.Features.Products.Commands.CreateProduct;
+using Gulafshan.Application.Features.Products.Commands.DeleteProduct;
+using Gulafshan.Application.Features.Products.Commands.UpdateProduct;
+using Gulafshan.Application.Features.Products.Common;
+using Gulafshan.Application.Features.Products.Queries.GetProductById;
+using Gulafshan.Application.Features.Products.Queries.GetProducts;
+using Gulafshan.Application.Features.Products.Queries.Models;
+using Gulafshan.Application.Features.Products.Search;
+using Gulafshan.Paging;
+using MediatR;
+
+namespace Gulafshan.API.Endpoints.Products;
+
+internal sealed class CreateProductEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/v1/products", async (
+            CreateProductCommand command,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(command, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Created($"/api/v1/products/{result.Value}", result.Value);
+        })
+        .WithName("CreateProduct")
+        .WithTags("Products")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+    }
+}
+
+internal sealed class UpdateProductEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPut("/api/v1/products/{id:guid}", async (
+            Guid id,
+            UpdateProductRequest request,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var command = new UpdateProductCommand(
+                id,
+                request.CategoryId,
+                request.Name, request.Slug,
+                request.Description, request.ShortDescription,
+                request.Pricing, request.CareGuide);
+
+            var result = await sender.Send(command, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("UpdateProduct")
+        .WithTags("Products")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+    }
+}
+
+internal sealed class DeleteProductEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapDelete("/api/v1/products/{id:guid}", async (
+            Guid id,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new DeleteProductCommand(id), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("DeleteProduct")
+        .WithTags("Products")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed class GetProductsEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/v1/products/list", async (
+            GetProductsQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(query, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetProducts")
+        .WithTags("Products")
+        .Produces<PagedList<ProductModel>>(StatusCodes.Status200OK);
+    }
+}
+
+internal sealed class SearchProductsEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/v1/products/search", async (
+            SearchProductsQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(query, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("SearchProducts")
+        .WithTags("Products")
+        .Produces<ProductSearchResult>(StatusCodes.Status200OK);
+    }
+}
+
+internal sealed class GetProductByIdEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/v1/products/{id:guid}", async (
+            Guid id,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetProductByIdQuery(id), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetProductById")
+        .WithTags("Products")
+        .Produces<ProductDetailsModel>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed record UpdateProductRequest(
+    Guid CategoryId,
+    string Name,
+    string Slug,
+    string Description,
+    string ShortDescription,
+    ProductPricingData Pricing,
+    CareGuideData? CareGuide);

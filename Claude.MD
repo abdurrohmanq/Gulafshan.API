@@ -121,6 +121,61 @@ API → Application → Domain ← Infrastructure
 - Cache JWT signing key — don't re-parse on every request.
 - Use `ConfigureAwait(false)` in library/infrastructure code.
 
+### Delete Command Handler Rules (STRICT)
+- **Never** load a full entity just to soft-delete it — `FirstOrDefault` + `entity.IsDeleted = true` + `SaveChanges` wastes all entity columns and goes through the EF change tracker unnecessarily.
+- **Always** use `ExecuteUpdateAsync` for soft deletes — generates a direct `UPDATE ... SET "IsDeleted" = true WHERE ...` bypassing change tracking entirely.
+
+**Pattern 1 — No guard checks, no ownership check (1 round trip):**
+Use the rows-affected return value for existence — no separate `AnyAsync` needed.
+```csharp
+var affected = await db.Entities
+    .Where(e => e.Id == request.Id)
+    .ExecuteUpdateAsync(calls => calls.SetProperty(e => e.IsDeleted, true), ct);
+return affected == 0 ? DomainErrors.Entity.NotFound : Result.Deleted;
+```
+
+**Pattern 2 — Guard checks needed (2 round trips):**
+Project all guards in one `Select` + `FirstOrDefaultAsync`, then `ExecuteUpdateAsync`.
+```csharp
+var checks = await db.Categories
+    .Where(c => c.Id == request.Id)
+    .Select(c => new {
+        HasChildren = db.Categories.Any(x => x.ParentId == c.Id),
+        HasProducts = db.Products.Any(p => p.CategoryId == c.Id)
+    })
+    .FirstOrDefaultAsync(ct);
+if (checks is null) return DomainErrors.Category.NotFound;
+if (checks.HasChildren) return DomainErrors.Category.HasChildren;
+await db.Categories.Where(c => c.Id == request.Id).ExecuteUpdateAsync(..., ct);
+```
+
+**Pattern 3 — Ownership check needs an entity property (2 round trips):**
+Project only the required property — never load the full entity.
+```csharp
+var ownerId = await db.Products
+    .Where(p => p.Id == request.Id)
+    .Select(p => (Guid?)p.StoreId)
+    .FirstOrDefaultAsync(ct);
+if (ownerId is null) return DomainErrors.Product.NotFound;
+if (!workContext.IsAdmin && workContext.StoreId != ownerId.Value) return DomainErrors.Product.Forbidden;
+await db.Products.Where(p => p.Id == request.Id).ExecuteUpdateAsync(..., ct);
+```
+
+**EXCEPTION — entities synced to an external read-model (Elasticsearch):**
+`Product` raises domain events that the outbox interceptor turns into outbox rows during
+`SaveChanges`. `ExecuteUpdateAsync` bypasses the change tracker, so no entity is tracked and
+no domain event fires — the outbox row would never be written. For such entities, soft-delete
+through a **tracked entity + domain method** so the outbox write is atomic in the same transaction:
+```csharp
+var product = await db.Products.FirstOrDefaultAsync(p => p.Id == request.Id, ct);
+if (product is null) return DomainErrors.Product.NotFound;
+if (!workContext.IsAdmin && workContext.StoreId != product.StoreId) return DomainErrors.Product.Forbidden;
+product.MarkDeleted();          // sets IsDeleted + raises ProductIndexRemovalRequested
+await db.SaveChangesAsync(ct);  // entity update + outbox insert, one transaction
+```
+This applies **only** to ES-synced entities (currently `Product`). Category, Store, Customer,
+Seller are not indexed → they keep the `ExecuteUpdateAsync` patterns above.
+
 ---
 
 ## Testing Rules

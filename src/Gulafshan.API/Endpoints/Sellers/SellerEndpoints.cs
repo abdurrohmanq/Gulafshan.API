@@ -24,7 +24,7 @@ internal sealed class CreateSellerEndpoint : IEndpoint
             var result = await sender.Send(command, ct);
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/sellers/{result.Value}", null);
+                : Results.Created($"/api/v1/sellers/{result.Value}", result.Value);
         })
         .WithName("CreateSeller")
         .WithTags("Sellers")

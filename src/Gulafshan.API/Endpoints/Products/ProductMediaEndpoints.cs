@@ -33,7 +33,7 @@ internal sealed class UploadProductMediaEndpoint : IEndpoint
                 ? result.Errors.ToProblemDetails()
                 : Results.Created(
                     $"/api/v1/products/{productId}/media/{result.Value}",
-                    null);
+                    result.Value);
         })
         .WithName("UploadProductMedia")
         .WithTags("Product Media")

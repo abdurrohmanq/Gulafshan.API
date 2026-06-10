@@ -8,6 +8,7 @@ namespace Gulafshan.Domain.Enums
     {
         Customer,
         Seller,
-        Employee
+        Employee,
+        Store
     }
 }

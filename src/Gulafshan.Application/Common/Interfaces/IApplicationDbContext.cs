@@ -9,7 +9,12 @@ public interface IApplicationDbContext
     DbSet<Store> Stores { get; }
     DbSet<StoreLogo> StoreLogos { get; }
     DbSet<Seller> Sellers { get; }
+    DbSet<Address> Addresses { get; }
+    DbSet<City> Cities { get; }
+    DbSet<Category> Categories { get; }
     DbSet<Product> Products { get; }
+    DbSet<ProductVariant> ProductVariants { get; }
+    DbSet<CareGuide> CareGuides { get; }
     DbSet<ProductMedia> ProductMedias { get; }
     DbSet<Review> Reviews { get; }
     DbSet<ReviewMedia> ReviewMedias { get; }

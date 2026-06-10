@@ -26,7 +26,7 @@ internal sealed class UploadStoreLogoEndpoint : IEndpoint
 
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/stores/logo/{result.Value}", null);
+                : Results.Created($"/api/v1/stores/logo/{result.Value}", result.Value);
         })
         .WithName("UploadStoreLogo")
         .WithTags("Store Logo")

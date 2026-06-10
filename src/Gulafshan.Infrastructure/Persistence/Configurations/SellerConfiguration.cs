@@ -50,7 +50,7 @@ internal sealed class SellerConfiguration : IEntityTypeConfiguration<Seller>
             .HasMaxLength(100);
 
         builder.HasOne(s => s.Store)
-            .WithMany()
+            .WithMany(s => s.Sellers)
             .HasForeignKey(s => s.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
 

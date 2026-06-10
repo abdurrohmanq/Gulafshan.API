@@ -1,9 +1,12 @@
 ﻿using Gulafshan.Domain.Entities.Commons;
+using Gulafshan.Domain.Events;
 
 namespace Gulafshan.Domain.Entities
 {
     public sealed class Product : AuditableEntity
     {
+        private Product() { }
+
         public Guid StoreId { get; private set; }
         public Store Store { get; private set; } = null!;
 
@@ -66,5 +69,58 @@ namespace Gulafshan.Domain.Entities
 
         private readonly List<ProductMedia> _media = [];
         public IReadOnlyList<ProductMedia> Media => _media.AsReadOnly();
+
+        private readonly List<ProductVariant> _variants = [];
+        public IReadOnlyList<ProductVariant> Variants => _variants.AsReadOnly();
+
+        public static Product Create(
+            Guid storeId,
+            Guid categoryId,
+            string name,
+            string slug,
+            string description,
+            string shortDescription)
+        {
+            var product = new Product
+            {
+                Id = Guid.NewGuid(),
+                StoreId = storeId,
+                CategoryId = categoryId,
+                Name = name,
+                Slug = slug,
+                Description = description,
+                ShortDescription = shortDescription
+            };
+
+            product.RaiseDomainEvent(new ProductIndexingRequested(product.Id));
+            return product;
+        }
+
+        public void Update(
+            Guid categoryId,
+            string name,
+            string slug,
+            string description,
+            string shortDescription)
+        {
+            CategoryId = categoryId;
+            Name = name;
+            Slug = slug;
+            Description = description;
+            ShortDescription = shortDescription;
+
+            RaiseDomainEvent(new ProductIndexingRequested(Id));
+        }
+
+        /// <summary>
+        /// Soft-delete. Elasticsearch'ga sync bo'ladigan entity bo'lgani uchun o'chirish
+        /// tracked entity orqali amalga oshiriladi — shunda outbox yozuvi bitta
+        /// tranzaksiyada atomar yoziladi (ExecuteUpdate bilan emas).
+        /// </summary>
+        public void MarkDeleted()
+        {
+            IsDeleted = true;
+            RaiseDomainEvent(new ProductIndexRemovalRequested(Id));
+        }
     }
 }

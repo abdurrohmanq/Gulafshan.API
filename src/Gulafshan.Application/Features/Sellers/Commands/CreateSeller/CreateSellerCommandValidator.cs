@@ -6,9 +6,6 @@ internal sealed class CreateSellerCommandValidator : AbstractValidator<CreateSel
 {
     public CreateSellerCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty();
-
         RuleFor(x => x.StoreId)
             .NotEmpty();
 

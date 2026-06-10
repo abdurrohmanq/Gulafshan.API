@@ -6,9 +6,6 @@ internal sealed class CreateCustomerCommandValidator : AbstractValidator<CreateC
 {
     public CreateCustomerCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty();
-
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage("Ism bo'sh bo'lishi mumkin emas.")
             .MaximumLength(100).WithMessage("Ism 100 ta belgidan oshmasligi kerak.");

@@ -23,7 +23,7 @@ internal sealed class CreateCustomerEndpoint : IEndpoint
             var result = await sender.Send(command, ct);
             return result.IsError
                 ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/customers/{result.Value}", null);
+                : Results.Created($"/api/v1/customers/{result.Value}", result.Value);
         })
         .WithName("CreateCustomer")
         .WithTags("Customers")

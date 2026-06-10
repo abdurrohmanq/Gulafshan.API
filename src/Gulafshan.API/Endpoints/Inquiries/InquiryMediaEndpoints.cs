@@ -30,7 +30,7 @@ internal sealed class UploadInquiryMediaEndpoint : IEndpoint
                 ? result.Errors.ToProblemDetails()
                 : Results.Created(
                     $"/api/v1/inquiry-messages/{messageId}/media/{result.Value}",
-                    null);
+                    result.Value);
         })
         .WithName("UploadInquiryMedia")
         .WithTags("Inquiry Media")

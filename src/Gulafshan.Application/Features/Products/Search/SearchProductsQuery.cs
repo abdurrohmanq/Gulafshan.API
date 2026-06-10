@@ -1,0 +1,27 @@
+using ErrorOr;
+using MediatR;
+
+namespace Gulafshan.Application.Features.Products.Search;
+
+/// <summary>
+/// Mahsulotlarni Elasticsearch orqali qidirish/browse qilish. Marketplace dashboard'i
+/// va qidiruv natijalari uchun. Postgres'dagi list query (GetProducts) admin paneli uchun qoladi.
+/// </summary>
+public sealed record SearchProductsQuery : IRequest<ErrorOr<ProductSearchResult>>
+{
+    public string? Text { get; init; }
+    public Guid? CategoryId { get; init; }
+    public Guid? StoreId { get; init; }
+    public decimal? MinPrice { get; init; }
+    public decimal? MaxPrice { get; init; }
+    public bool InStockOnly { get; init; }
+    public bool PetSafeOnly { get; init; }
+    public string? Difficulty { get; init; }
+    public string? LightNeed { get; init; }
+    public string? Watering { get; init; }
+    public double? MinRating { get; init; }
+    public bool FeaturedOnly { get; init; }
+    public ProductSortOption Sort { get; init; } = ProductSortOption.Relevance;
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = 24;
+}

@@ -30,7 +30,7 @@ internal sealed class UploadReviewMediaEndpoint : IEndpoint
                 ? result.Errors.ToProblemDetails()
                 : Results.Created(
                     $"/api/v1/reviews/{reviewId}/media/{result.Value}",
-                    null);
+                    result.Value);
         })
         .WithName("UploadReviewMedia")
         .WithTags("Review Media")

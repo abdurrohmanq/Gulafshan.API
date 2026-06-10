@@ -1,5 +1,6 @@
 using Gulafshan.Application.Common.Interfaces;
 using Gulafshan.Domain.Entities;
+using Gulafshan.Infrastructure.Outbox;
 using Gulafshan.Infrastructure.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,6 +34,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

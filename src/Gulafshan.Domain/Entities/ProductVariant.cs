@@ -73,5 +73,45 @@ namespace Gulafshan.Domain.Entities
         public bool IsInStock => AvailableQuantity > 0;
         public bool HasDiscount => CompareAtPrice.HasValue
                                    && CompareAtPrice > Price;
+
+        public static ProductVariant CreateDefault(
+            Guid productId,
+            string? sku,
+            decimal price,
+            decimal? compareAtPrice,
+            int stockQuantity,
+            string? potSize,
+            float? heightCm,
+            int? ageMonths)
+            => new()
+            {
+                Id = Guid.NewGuid(),
+                ProductId = productId,
+                Sku = sku ?? string.Empty,
+                Price = price,
+                CompareAtPrice = compareAtPrice,
+                StockQuantity = stockQuantity,
+                PotSize = potSize,
+                HeightCm = heightCm,
+                AgeMonths = ageMonths,
+                IsDefault = true,
+                IsActive = true
+            };
+
+        public void Update(
+            decimal price,
+            decimal? compareAtPrice,
+            int stockQuantity,
+            string? potSize,
+            float? heightCm,
+            int? ageMonths)
+        {
+            Price = price;
+            CompareAtPrice = compareAtPrice;
+            StockQuantity = stockQuantity;
+            PotSize = potSize;
+            HeightCm = heightCm;
+            AgeMonths = ageMonths;
+        }
     }
 }

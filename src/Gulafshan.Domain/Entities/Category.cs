@@ -1,4 +1,4 @@
-﻿using Gulafshan.Domain.Entities.Commons;
+using Gulafshan.Domain.Entities.Commons;
 
 namespace Gulafshan.Domain.Entities
 {
@@ -12,7 +12,7 @@ namespace Gulafshan.Domain.Entities
         /// Tarifi. Masalan, "Bu kategoriya o'simliklarning umumiy turlarini o'z ichiga oladi."
         /// yoki "Bu kategoriya ichida Monstera, Ficus va boshqa o'simliklar mavjud."
         /// </summary>
-        public string? Description { get; set; }
+        public string? Description { get; private set; }
         public Guid? ParentId { get; private set; }
         public Category? Parent { get; private set; }
 
@@ -39,5 +39,54 @@ namespace Gulafshan.Domain.Entities
         public IReadOnlyList<Category> Children => _children.AsReadOnly();
         public IReadOnlyList<CategoryAttribute> FilterAttributes
             => _filterAttributes.AsReadOnly();
+
+        public static Category Create(
+            string name,
+            string nameRu,
+            string? nameEn,
+            string? nameKa,
+            string slug,
+            string? description,
+            Guid? parentId,
+            int sortOrder,
+            bool requiresCareGuide)
+            => new()
+            {
+                Id = Guid.NewGuid(),
+                Name = name,
+                NameRu = nameRu,
+                NameEn = nameEn,
+                NameKa = nameKa,
+                Slug = slug,
+                Description = description,
+                ParentId = parentId,
+                SortOrder = sortOrder,
+                RequiresCareGuide = requiresCareGuide,
+                IsActive = true
+            };
+
+        public void Update(
+            string name,
+            string nameRu,
+            string? nameEn,
+            string? nameKa,
+            string slug,
+            string? description,
+            Guid? parentId,
+            int sortOrder,
+            bool isActive,
+            bool requiresCareGuide)
+        {
+            Name = name;
+            NameRu = nameRu;
+            NameEn = nameEn;
+            NameKa = nameKa;
+            Slug = slug;
+            Description = description;
+            ParentId = parentId;
+            SortOrder = sortOrder;
+            IsActive = isActive;
+            RequiresCareGuide = requiresCareGuide;
+        }
     }
 }
