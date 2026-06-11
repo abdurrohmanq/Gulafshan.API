@@ -11,7 +11,8 @@ namespace Gulafshan.Application.Features.Products.Commands.CreateProduct;
 
 internal sealed class CreateProductCommandHandler(
     IApplicationDbContext db,
-    IWorkContext workContext)
+    IWorkContext workContext,
+    IProductAttributeValidator attributeValidator)
     : IRequestHandler<CreateProductCommand, ErrorOr<Guid>>
 {
     public async Task<ErrorOr<Guid>> Handle(
@@ -24,6 +25,12 @@ internal sealed class CreateProductCommandHandler(
         var categoryValidation = await ValidateCategoryAsync(request, cancellationToken);
         if (categoryValidation.IsError)
             return categoryValidation.Errors;
+
+        var attributes = request.Attributes ?? [];
+        var attributeValidation = await attributeValidator.ValidateAsync(
+            request.CategoryId, attributes, cancellationToken);
+        if (attributeValidation.IsError)
+            return attributeValidation.Errors;
 
         var slugTaken = await db.Products
             .AnyAsync(p => p.Slug == request.Slug, cancellationToken);
@@ -44,6 +51,10 @@ internal sealed class CreateProductCommandHandler(
 
         if (request.CareGuide is not null)
             db.CareGuides.Add(CreateCareGuide(product.Id, request.CareGuide));
+
+        foreach (var attribute in attributes)
+            db.ProductAttributeValues.Add(
+                ProductAttributeValue.Create(product.Id, attribute.AttributeId, attribute.Value));
 
         await db.SaveChangesAsync(cancellationToken);
 

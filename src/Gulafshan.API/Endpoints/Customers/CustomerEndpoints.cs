@@ -145,7 +145,7 @@ internal sealed class GetCustomerIdByUserIdEndpoint : IEndpoint
         })
         .WithName("GetCustomerIdByUserId")
         .WithTags("Customers")
-        .RequireAuthorization()
+        .AllowAnonymous()
         .Produces<Guid>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status404NotFound);
     }

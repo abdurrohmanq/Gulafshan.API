@@ -52,7 +52,7 @@ internal sealed class UpdateProductEndpoint : IEndpoint
                 request.CategoryId,
                 request.Name, request.Slug,
                 request.Description, request.ShortDescription,
-                request.Pricing, request.CareGuide);
+                request.Pricing, request.CareGuide, request.Attributes);
 
             var result = await sender.Send(command, ct);
             return result.IsError
@@ -161,4 +161,5 @@ internal sealed record UpdateProductRequest(
     string Description,
     string ShortDescription,
     ProductPricingData Pricing,
-    CareGuideData? CareGuide);
+    CareGuideData? CareGuide,
+    IReadOnlyList<ProductAttributeData>? Attributes);

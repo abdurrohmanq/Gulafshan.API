@@ -58,6 +58,13 @@ internal sealed class ElasticProductSearchService(
         if (c.MinPrice is not null || c.MaxPrice is not null)
             filters.Add(Range("minPrice", gte: c.MinPrice, lte: c.MaxPrice));
 
+        // Dinamik atribut filtrlari (nested): turli slug AND, qiymatlar OR.
+        foreach (var (slug, values) in c.Attributes)
+        {
+            if (values.Count > 0)
+                filters.Add(NestedAttributeFilter(slug, values));
+        }
+
         var hasText = !string.IsNullOrWhiteSpace(c.Text);
         object must = hasText
             ? new Dictionary<string, object>
@@ -113,7 +120,26 @@ internal sealed class ElasticProductSearchService(
             ["stats"] = new Dictionary<string, object> { ["field"] = "minPrice" }
         },
         ["petSafe"] = new Dictionary<string, object> { ["filter"] = Term("petSafe", true) },
-        ["inStock"] = new Dictionary<string, object> { ["filter"] = Term("inStock", true) }
+        ["inStock"] = new Dictionary<string, object> { ["filter"] = Term("inStock", true) },
+        // Dinamik atribut facetlari (nested): slug → qiymatlar + soni.
+        ["attributes"] = new Dictionary<string, object>
+        {
+            ["nested"] = new Dictionary<string, object> { ["path"] = "attributes" },
+            ["aggs"] = new Dictionary<string, object>
+            {
+                ["by_slug"] = new Dictionary<string, object>
+                {
+                    ["terms"] = new Dictionary<string, object> { ["field"] = "attributes.slug", ["size"] = 50 },
+                    ["aggs"] = new Dictionary<string, object>
+                    {
+                        ["by_value"] = new Dictionary<string, object>
+                        {
+                            ["terms"] = new Dictionary<string, object> { ["field"] = "attributes.value", ["size"] = 50 }
+                        }
+                    }
+                }
+            }
+        }
     };
 
     // ─────────────────────────── Javobni parse qilish ───────────────────────────
@@ -155,8 +181,40 @@ internal sealed class ElasticProductSearchService(
         Watering = ParseBuckets(aggs, "watering"),
         PriceRange = ParsePriceRange(aggs),
         PetSafeCount = ParseFilterCount(aggs, "petSafe"),
-        InStockCount = ParseFilterCount(aggs, "inStock")
+        InStockCount = ParseFilterCount(aggs, "inStock"),
+        Attributes = ParseAttributeFacets(aggs)
     };
+
+    private static Dictionary<string, IReadOnlyList<FacetBucket>> ParseAttributeFacets(JsonElement aggs)
+    {
+        var result = new Dictionary<string, IReadOnlyList<FacetBucket>>();
+
+        if (!aggs.TryGetProperty("attributes", out var attrAgg) ||
+            !attrAgg.TryGetProperty("by_slug", out var bySlug) ||
+            !bySlug.TryGetProperty("buckets", out var slugBuckets))
+            return result;
+
+        foreach (var slugBucket in slugBuckets.EnumerateArray())
+        {
+            var slug = slugBucket.GetProperty("key").ToString();
+            var values = new List<FacetBucket>();
+
+            if (slugBucket.TryGetProperty("by_value", out var byValue) &&
+                byValue.TryGetProperty("buckets", out var valueBuckets))
+            {
+                foreach (var valueBucket in valueBuckets.EnumerateArray())
+                {
+                    values.Add(new FacetBucket(
+                        valueBucket.GetProperty("key").ToString(),
+                        valueBucket.GetProperty("doc_count").GetInt64()));
+                }
+            }
+
+            result[slug] = values;
+        }
+
+        return result;
+    }
 
     private static List<FacetBucket> ParseBuckets(JsonElement aggs, string name)
     {
@@ -234,6 +292,30 @@ internal sealed class ElasticProductSearchService(
     private static Dictionary<string, object> Term(string field, object value) => new()
     {
         ["term"] = new Dictionary<string, object> { [field] = value }
+    };
+
+    private static Dictionary<string, object> NestedAttributeFilter(
+        string slug,
+        IReadOnlyList<string> values) => new()
+    {
+        ["nested"] = new Dictionary<string, object>
+        {
+            ["path"] = "attributes",
+            ["query"] = new Dictionary<string, object>
+            {
+                ["bool"] = new Dictionary<string, object>
+                {
+                    ["filter"] = new List<object>
+                    {
+                        Term("attributes.slug", slug),
+                        new Dictionary<string, object>
+                        {
+                            ["terms"] = new Dictionary<string, object> { ["attributes.value"] = values }
+                        }
+                    }
+                }
+            }
+        }
     };
 
     private static Dictionary<string, object> Range(string field, object? gte = null, object? lte = null)

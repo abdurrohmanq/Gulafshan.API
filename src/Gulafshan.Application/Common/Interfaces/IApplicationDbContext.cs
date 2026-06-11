@@ -12,6 +12,8 @@ public interface IApplicationDbContext
     DbSet<Address> Addresses { get; }
     DbSet<City> Cities { get; }
     DbSet<Category> Categories { get; }
+    DbSet<CategoryAttribute> CategoryAttributes { get; }
+    DbSet<ProductAttributeValue> ProductAttributeValues { get; }
     DbSet<Product> Products { get; }
     DbSet<ProductVariant> ProductVariants { get; }
     DbSet<CareGuide> CareGuides { get; }
@@ -22,6 +24,12 @@ public interface IApplicationDbContext
     DbSet<InquiryMessage> InquiryMessages { get; }
     DbSet<InquiryMedia> InquiryMedias { get; }
     DbSet<Wishlist> Wishlists { get; }
+    DbSet<CartItem> CartItems { get; }
+    DbSet<Order> Orders { get; }
+    DbSet<OrderItem> OrderItems { get; }
+    DbSet<Payment> Payments { get; }
+    DbSet<Country> Countries { get; }
+    DbSet<Region> Regions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

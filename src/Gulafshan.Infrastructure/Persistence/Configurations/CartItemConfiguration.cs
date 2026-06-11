@@ -8,19 +8,16 @@ internal sealed class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
 {
     public void Configure(EntityTypeBuilder<CartItem> builder)
     {
-        builder.HasKey(w => new { w.CustomerId, w.ProductVariantId });
+        // Savat User-level: kalit (UserId, ProductVariantId). UserId — Identity service'dagi
+        // foydalanuvchi; bu API'da Users jadvali yo'q, shuning uchun FK ham yo'q.
+        builder.HasKey(c => new { c.UserId, c.ProductVariantId });
 
-        builder.HasOne(w => w.Customer)
+        builder.HasOne(c => c.ProductVariant)
             .WithMany()
-            .HasForeignKey(w => w.CustomerId)
+            .HasForeignKey(c => c.ProductVariantId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(w => w.ProductVariant)
-            .WithMany()
-            .HasForeignKey(w => w.ProductVariantId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasIndex(w => w.CustomerId);
-        builder.HasIndex(w => w.AddedAtUtc);
+        builder.HasIndex(c => c.UserId);
+        builder.HasIndex(c => c.AddedAtUtc);
     }
 }

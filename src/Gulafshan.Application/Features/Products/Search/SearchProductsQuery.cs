@@ -21,6 +21,11 @@ public sealed record SearchProductsQuery : IRequest<ErrorOr<ProductSearchResult>
     public string? Watering { get; init; }
     public double? MinRating { get; init; }
     public bool FeaturedOnly { get; init; }
+
+    /// <summary>Dinamik atribut filtrlari: slug → tanlangan qiymatlar.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> Attributes { get; init; }
+        = new Dictionary<string, IReadOnlyList<string>>();
+
     public ProductSortOption Sort { get; init; } = ProductSortOption.Relevance;
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 24;

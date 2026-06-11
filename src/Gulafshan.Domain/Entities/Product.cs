@@ -122,5 +122,22 @@ namespace Gulafshan.Domain.Entities
             IsDeleted = true;
             RaiseDomainEvent(new ProductIndexRemovalRequested(Id));
         }
+
+        /// <summary>
+        /// Mahsulot o'zi o'zgarmagan, lekin variantlari (narx/stok) o'zgargani uchun
+        /// Elasticsearch hujjatini qayta indexlash kerakligini bildiradi.
+        /// </summary>
+        public void RequestReindex() => RaiseDomainEvent(new ProductIndexingRequested(Id));
+
+        /// <summary>
+        /// Tasdiqlangan sharhlardan qayta hisoblangan reyting va sharhlar sonini o'rnatadi.
+        /// Reyting ES facet bo'lgani uchun qayta indexlash ham so'raladi.
+        /// </summary>
+        public void ApplyRating(decimal averageRating, int reviewCount)
+        {
+            AverageRating = averageRating;
+            ReviewCount = reviewCount;
+            RequestReindex();
+        }
     }
 }

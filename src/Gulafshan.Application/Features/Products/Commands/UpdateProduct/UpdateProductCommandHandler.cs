@@ -11,7 +11,8 @@ namespace Gulafshan.Application.Features.Products.Commands.UpdateProduct;
 
 internal sealed class UpdateProductCommandHandler(
     IApplicationDbContext db,
-    IWorkContext workContext)
+    IWorkContext workContext,
+    IProductAttributeValidator attributeValidator)
     : IRequestHandler<UpdateProductCommand, ErrorOr<Updated>>
 {
     public async Task<ErrorOr<Updated>> Handle(
@@ -39,6 +40,12 @@ internal sealed class UpdateProductCommandHandler(
         if (categoryValidation.IsError)
             return categoryValidation.Errors;
 
+        var attributes = request.Attributes ?? [];
+        var attributeValidation = await attributeValidator.ValidateAsync(
+            request.CategoryId, attributes, cancellationToken);
+        if (attributeValidation.IsError)
+            return attributeValidation.Errors;
+
         product.Update(
             request.CategoryId,
             request.Name,
@@ -48,10 +55,28 @@ internal sealed class UpdateProductCommandHandler(
 
         ApplyPricing(product, request.Pricing);
         ApplyCareGuide(product, request.CareGuide);
+        await ReplaceAttributeValuesAsync(product.Id, attributes, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
 
         return Result.Updated;
+    }
+
+    private async Task ReplaceAttributeValuesAsync(
+        Guid productId,
+        IReadOnlyList<ProductAttributeData> attributes,
+        CancellationToken cancellationToken)
+    {
+        // Eski qiymatlarni o'chirib, yangilarini qo'shamiz (bitta SaveChanges tranzaksiyasida).
+        var existing = await db.ProductAttributeValues
+            .Where(v => v.ProductId == productId)
+            .ToListAsync(cancellationToken);
+
+        db.ProductAttributeValues.RemoveRange(existing);
+
+        foreach (var attribute in attributes)
+            db.ProductAttributeValues.Add(
+                ProductAttributeValue.Create(productId, attribute.AttributeId, attribute.Value));
     }
 
     private async Task<ErrorOr<Success>> ValidateCategoryAsync(

@@ -51,8 +51,18 @@ internal sealed class ProductSearchDocument
     public List<string> PotSizes { get; init; } = [];
     public float? HeightCm { get; init; }
 
+    // ─── Dinamik kategoriya atributlari (EAV) — nested ───
+    public List<ProductSearchAttribute> Attributes { get; init; } = [];
+
     // ─── Ranking + housekeeping ───
     public bool IsFeatured { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset UpdatedAt { get; init; }
+}
+
+/// <summary>ES'da nested atribut: filtr slug'i va qiymati (faqat IsFilterable).</summary>
+internal sealed record ProductSearchAttribute
+{
+    public string Slug { get; init; } = string.Empty;
+    public string Value { get; init; } = string.Empty;
 }

@@ -37,13 +37,16 @@ public static class DependencyInjection
     {
         services.AddSingleton<OutboxSignal>();
         services.AddSingleton<ConvertDomainEventsToOutboxInterceptor>();
+        services.AddScoped<AuditableEntityInterceptor>();
 
         services.AddDbContext<ApplicationDbContext>((sp, options) =>
             options
                 .UseNpgsql(
                     configuration.GetConnectionString("DefaultConnection"),
                     o => o.UseNetTopologySuite())
-                .AddInterceptors(sp.GetRequiredService<ConvertDomainEventsToOutboxInterceptor>()));
+                .AddInterceptors(
+                    sp.GetRequiredService<AuditableEntityInterceptor>(),
+                    sp.GetRequiredService<ConvertDomainEventsToOutboxInterceptor>()));
 
         services.AddScoped<IApplicationDbContext>(sp =>
             sp.GetRequiredService<ApplicationDbContext>());

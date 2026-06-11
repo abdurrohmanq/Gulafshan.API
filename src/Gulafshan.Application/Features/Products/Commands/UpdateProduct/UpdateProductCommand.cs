@@ -12,4 +12,5 @@ public sealed record UpdateProductCommand(
     string Description,
     string ShortDescription,
     ProductPricingData Pricing,
-    CareGuideData? CareGuide) : IRequest<ErrorOr<Updated>>;
+    CareGuideData? CareGuide,
+    IReadOnlyList<ProductAttributeData>? Attributes = null) : IRequest<ErrorOr<Updated>>;

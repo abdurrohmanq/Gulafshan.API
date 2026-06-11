@@ -33,7 +33,7 @@ namespace Gulafshan.Domain.Entities
         /// Bu review haqiqatan ham buyurtma orqali sotib olingan mahsulotga tegishli ekanligini ko'rsatadi.
         /// </summary>
         public bool IsVerifiedPurchase { get; private set; }
-        public ReviewStatus Status { get; set; }
+        public ReviewStatus Status { get; private set; }
 
         public IReadOnlyList<ReviewMedia> Media => _media.AsReadOnly();
 
@@ -56,7 +56,22 @@ namespace Gulafshan.Domain.Entities
                 Rating = rating,
                 Comment = comment,
                 IsVerifiedPurchase = true,
+                Status = ReviewStatus.Pending
             };
         }
+
+        public void Update(int rating, string? comment)
+        {
+            if (rating < 1 || rating > 5)
+                throw new ArgumentOutOfRangeException(nameof(rating));
+
+            Rating = rating;
+            Comment = comment;
+            // Tahrirlangan sharh qayta moderatsiyaga tushadi.
+            Status = ReviewStatus.Pending;
+        }
+
+        public void Approve() => Status = ReviewStatus.Approved;
+        public void Reject() => Status = ReviewStatus.NotApproved;
     }
 }

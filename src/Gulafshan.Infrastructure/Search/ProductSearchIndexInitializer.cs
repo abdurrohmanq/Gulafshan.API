@@ -125,6 +125,15 @@ internal sealed class ProductSearchIndexInitializer(
                 ["petSafe"] = Type("boolean"),
                 ["potSizes"] = Keyword(),
                 ["heightCm"] = Type("float"),
+                ["attributes"] = new
+                {
+                    type = "nested",
+                    properties = new Dictionary<string, object>
+                    {
+                        ["slug"] = new { type = "keyword" },
+                        ["value"] = new { type = "keyword" }
+                    }
+                },
                 ["isFeatured"] = Type("boolean"),
                 ["createdAt"] = Type("date"),
                 ["updatedAt"] = Type("date")

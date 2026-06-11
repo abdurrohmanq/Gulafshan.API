@@ -55,5 +55,49 @@ namespace Gulafshan.Domain.Entities
         /// Bu filtrning frontendda filtr sifatida ko'rsatilish kerakligini belgilaydi.
         /// </summary>
         public bool IsFilterable { get; private set; }
+
+        public static CategoryAttribute Create(
+            Guid categoryId,
+            string name,
+            string slug,
+            AttributeType type,
+            List<string> options,
+            string? unit,
+            int sortOrder,
+            bool isRequired,
+            bool isFilterable)
+            => new()
+            {
+                Id = Guid.NewGuid(),
+                CategoryId = categoryId,
+                Name = name,
+                Slug = slug,
+                Type = type,
+                Options = options,
+                Unit = unit,
+                SortOrder = sortOrder,
+                IsRequired = isRequired,
+                IsFilterable = isFilterable
+            };
+
+        public void Update(
+            string name,
+            string slug,
+            AttributeType type,
+            List<string> options,
+            string? unit,
+            int sortOrder,
+            bool isRequired,
+            bool isFilterable)
+        {
+            Name = name;
+            Slug = slug;
+            Type = type;
+            Options = options;
+            Unit = unit;
+            SortOrder = sortOrder;
+            IsRequired = isRequired;
+            IsFilterable = isFilterable;
+        }
     }
 }

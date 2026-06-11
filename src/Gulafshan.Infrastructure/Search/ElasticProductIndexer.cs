@@ -84,7 +84,8 @@ internal sealed class ElasticProductIndexer(
             return;
         }
 
-        var document = await BuildDocumentAsync(data, cancellationToken);
+        var attributes = await ResolveAttributesAsync(productId, cancellationToken);
+        var document = await BuildDocumentAsync(data, attributes, cancellationToken);
 
         var client = httpClientFactory.CreateClient(ElasticConstants.HttpClientName);
         var response = await client.PutAsync(
@@ -109,6 +110,7 @@ internal sealed class ElasticProductIndexer(
 
     private async Task<ProductSearchDocument> BuildDocumentAsync(
         ProductProjection p,
+        List<ProductSearchAttribute> attributes,
         CancellationToken cancellationToken)
     {
         var price = p.Price ?? 0m;
@@ -150,10 +152,30 @@ internal sealed class ElasticProductIndexer(
             PetSafe = p.Toxicity == ToxicityLevel.Safe,
             PotSizes = p.PotSizes,
             HeightCm = p.HeightCm,
+            Attributes = attributes,
             IsFeatured = p.IsFeatured,
             CreatedAt = p.CreatedAt,
             UpdatedAt = p.UpdatedAt
         };
+    }
+
+    /// <summary>
+    /// Mahsulotning filtrlanadigan (IsFilterable) atribut qiymatlarini slug bilan birga
+    /// nested massiv sifatida qaytaradi.
+    /// </summary>
+    private async Task<List<ProductSearchAttribute>> ResolveAttributesAsync(
+        Guid productId,
+        CancellationToken cancellationToken)
+    {
+        return await db.ProductAttributeValues
+            .AsNoTracking()
+            .Where(v => v.ProductId == productId && v.CategoryAttribute.IsFilterable)
+            .Select(v => new ProductSearchAttribute
+            {
+                Slug = v.CategoryAttribute.Slug,
+                Value = v.Value
+            })
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>

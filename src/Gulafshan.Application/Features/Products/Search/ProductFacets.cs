@@ -17,4 +17,11 @@ public sealed record ProductFacets
     public PriceRangeFacet? PriceRange { get; init; }
     public long PetSafeCount { get; init; }
     public long InStockCount { get; init; }
+
+    /// <summary>
+    /// Dinamik kategoriya-atribut facetlari: slug → (qiymat, soni). Joriy natija bo'yicha
+    /// mavjud filtrlarni frontend paneli avtomatik chizadi.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<FacetBucket>> Attributes { get; init; }
+        = new Dictionary<string, IReadOnlyList<FacetBucket>>();
 }

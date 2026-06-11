@@ -11,4 +11,5 @@ public sealed record CreateProductCommand(
     string Description,
     string ShortDescription,
     ProductPricingData Pricing,
-    CareGuideData? CareGuide) : IRequest<ErrorOr<Guid>>;
+    CareGuideData? CareGuide,
+    IReadOnlyList<ProductAttributeData>? Attributes = null) : IRequest<ErrorOr<Guid>>;

@@ -11,6 +11,42 @@ public static class DomainErrors
 
         public static readonly Error AdminRequired =
             Error.Forbidden("Auth.AdminRequired", "Bu amal uchun admin huquqi talab qilinadi.");
+
+        public static readonly Error CustomerRequired =
+            Error.Forbidden("Auth.CustomerRequired", "Bu amal uchun customer huquqi talab qilinadi.");
+
+        public static readonly Error NotAuthenticated =
+            Error.Unauthorized("Auth.NotAuthenticated", "Bu amal uchun tizimga kirish talab qilinadi.");
+    }
+
+    public static class Variant
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Variant.NotFound", "Mahsulot varianti topilmadi.");
+
+        public static readonly Error NotActive =
+            Error.Validation("Variant.NotActive", "Bu mahsulot varianti hozir sotuvda emas.");
+
+        public static readonly Error InsufficientStock =
+            Error.Validation("Variant.InsufficientStock", "Omborda yetarli mahsulot mavjud emas.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Variant.Forbidden", "Bu variant ustida amal bajarish uchun ruxsat yo'q.");
+
+        public static readonly Error CannotRemoveDefault =
+            Error.Validation("Variant.CannotRemoveDefault", "Asosiy (default) variantni o'chirib bo'lmaydi.");
+
+        public static readonly Error SkuAlreadyExists =
+            Error.Conflict("Variant.SkuAlreadyExists", "Bu SKU bilan variant allaqachon mavjud.");
+    }
+
+    public static class Cart
+    {
+        public static readonly Error ItemNotFound =
+            Error.NotFound("Cart.ItemNotFound", "Savatda bu mahsulot topilmadi.");
+
+        public static readonly Error Empty =
+            Error.Validation("Cart.Empty", "Savat bo'sh — buyurtma berib bo'lmaydi.");
     }
 
     public static class Category
@@ -36,6 +72,32 @@ public static class DomainErrors
 
         public static readonly Error NotActive =
             Error.Validation("Category.NotActive", "Bu kategoriya faol emas.");
+    }
+
+    public static class CategoryAttribute
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("CategoryAttribute.NotFound", "Kategoriya atributi topilmadi.");
+
+        public static readonly Error SlugAlreadyExists =
+            Error.Conflict("CategoryAttribute.SlugAlreadyExists",
+                "Bu kategoriyada shu slug bilan atribut allaqachon mavjud.");
+
+        public static readonly Error OptionsRequired =
+            Error.Validation("CategoryAttribute.OptionsRequired",
+                "Select turidagi atribut uchun kamida bitta variant kerak.");
+
+        public static readonly Error RequiredValueMissing =
+            Error.Validation("CategoryAttribute.RequiredValueMissing",
+                "Majburiy atribut qiymati ko'rsatilmagan.");
+
+        public static readonly Error InvalidValue =
+            Error.Validation("CategoryAttribute.InvalidValue",
+                "Atribut qiymati noto'g'ri (turi yoki ruxsat etilgan variantlarga mos emas).");
+
+        public static readonly Error NotInCategory =
+            Error.Validation("CategoryAttribute.NotInCategory",
+                "Bu atribut mahsulot kategoriyasiga (yoki uning ota-toifalariga) tegishli emas.");
     }
 
     public static class Product
@@ -82,6 +144,16 @@ public static class DomainErrors
     {
         public static readonly Error NotFound =
             Error.NotFound("Review.NotFound", "Sharh topilmadi.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Review.Forbidden", "Bu sharh ustida amal bajarish uchun ruxsat yo'q.");
+
+        public static readonly Error NotPurchased =
+            Error.Validation("Review.NotPurchased",
+                "Sharh qoldirish uchun mahsulot sotib olingan va yetkazilgan bo'lishi kerak.");
+
+        public static readonly Error AlreadyReviewed =
+            Error.Conflict("Review.AlreadyReviewed", "Bu buyurtma elementi uchun allaqachon sharh qoldirgansiz.");
     }
 
     public static class Inquiry
@@ -91,6 +163,9 @@ public static class DomainErrors
 
         public static readonly Error MessageNotFound =
             Error.NotFound("Inquiry.MessageNotFound", "Xabar topilmadi.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Inquiry.Forbidden", "Bu so'rov ustida amal bajarish uchun ruxsat yo'q.");
     }
 
     public static class Wishlist
@@ -108,7 +183,35 @@ public static class DomainErrors
             Error.NotFound("Order.NotFound", "Buyurtma topilmadi.");
 
         public static readonly Error CannotCancel =
-            Error.Validation("Order.CannotCancel", "Bu buyurtma bekor qilinmaydi.");
+            Error.Validation("Order.CannotCancel",
+                "Bu buyurtmani bekor qilib bo'lmaydi (jo'natilgan yoki allaqachon yakunlangan).");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Order.Forbidden", "Bu buyurtma ustida amal bajarish uchun ruxsat yo'q.");
+
+        public static readonly Error InvalidShippingAddress =
+            Error.Validation("Order.InvalidShippingAddress", "Yetkazib berish manzili noto'g'ri yoki sizga tegishli emas.");
+    }
+
+    public static class Payment
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Payment.NotFound", "To'lov yozuvi topilmadi.");
+
+        public static readonly Error AlreadyProcessed =
+            Error.Validation("Payment.AlreadyProcessed", "Bu to'lov allaqachon qayta ishlangan.");
+    }
+
+    public static class OrderItem
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("OrderItem.NotFound", "Buyurtma elementi topilmadi.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("OrderItem.Forbidden", "Bu buyurtma elementi sizning do'koningizga tegishli emas.");
+
+        public static readonly Error InvalidStatusTransition =
+            Error.Validation("OrderItem.InvalidStatusTransition", "Bu holat o'zgarishi mumkin emas.");
     }
 
     public static class Customer
@@ -118,6 +221,10 @@ public static class DomainErrors
 
         public static readonly Error AlreadyExists =
             Error.Conflict("Customer.AlreadyExists", "Bu foydalanuvchi allaqachon mijoz sifatida ro'yxatdan o'tgan.");
+
+        public static readonly Error ProfileRequired =
+            Error.Validation("Customer.ProfileRequired",
+                "Buyurtma berishdan oldin mijoz profilini to'ldirish kerak.");
     }
 
     public static class Seller

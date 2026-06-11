@@ -153,7 +153,7 @@ internal sealed class GetSellerIdsByUserIdEndpoint : IEndpoint
         })
         .WithName("GetSellerIdsByUserId")
         .WithTags("Sellers")
-        .RequireAuthorization()
+        .AllowAnonymous()
         .Produces<SellerIdsResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status404NotFound);
     }

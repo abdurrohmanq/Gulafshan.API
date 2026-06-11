@@ -148,7 +148,7 @@ namespace Gulafshan.Infrastructure.Migrations
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.CartItem", b =>
                 {
-                    b.Property<Guid>("CustomerId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ProductVariantId")
@@ -160,13 +160,13 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
-                    b.HasKey("CustomerId", "ProductVariantId");
+                    b.HasKey("UserId", "ProductVariantId");
 
                     b.HasIndex("AddedAtUtc");
 
-                    b.HasIndex("CustomerId");
-
                     b.HasIndex("ProductVariantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("CartItems");
                 });
@@ -263,7 +263,8 @@ namespace Gulafshan.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.PrimitiveCollection<List<string>>("Options")
                         .IsRequired()
@@ -271,7 +272,8 @@ namespace Gulafshan.Infrastructure.Migrations
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
@@ -280,11 +282,15 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Unit")
-                        .HasColumnType("text");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("CategoryId", "IsFilterable");
+
+                    b.HasIndex("CategoryId", "Slug")
+                        .IsUnique();
 
                     b.ToTable("CategoryAttributes");
                 });
@@ -561,23 +567,28 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("CustomerNote")
-                        .HasColumnType("text");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<decimal>("DeliveryFee")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<decimal>("DiscountAmount")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<string>("PaymentMethod")
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<int>("PaymentStatus")
                         .HasColumnType("integer");
@@ -592,10 +603,12 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.Property<decimal>("Subtotal")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<decimal>("Total")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -607,7 +620,14 @@ namespace Gulafshan.Infrastructure.Migrations
 
                     b.HasIndex("CustomerId");
 
+                    b.HasIndex("OrderNumber")
+                        .IsUnique();
+
+                    b.HasIndex("PlacedAtUtc");
+
                     b.HasIndex("ShippingAddressId");
+
+                    b.HasIndex("CustomerId", "Status");
 
                     b.ToTable("Orders");
                 });
@@ -632,7 +652,8 @@ namespace Gulafshan.Infrastructure.Migrations
 
                     b.Property<string>("ProductName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
@@ -644,13 +665,16 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("TotalPrice")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<string>("TrackingNumber")
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<decimal>("UnitPrice")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -662,15 +686,16 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("VariantInfo")
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
 
-                    b.HasIndex("StoreId");
-
                     b.HasIndex("VariantId");
+
+                    b.HasIndex("StoreId", "Status");
 
                     b.ToTable("OrderItems");
                 });
@@ -682,7 +707,8 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<DateTime?>("CompletedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -697,10 +723,12 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("ExternalTransactionId")
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("FailureReason")
-                        .HasColumnType("text");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -726,6 +754,8 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("Payments");
                 });
@@ -814,7 +844,8 @@ namespace Gulafshan.Infrastructure.Migrations
 
                     b.Property<string>("Value")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.HasKey("ProductId", "CategoryAttributeId");
 
@@ -1466,19 +1497,11 @@ namespace Gulafshan.Infrastructure.Migrations
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.CartItem", b =>
                 {
-                    b.HasOne("Gulafshan.Domain.Entities.Customer", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Gulafshan.Domain.Entities.ProductVariant", "ProductVariant")
                         .WithMany()
                         .HasForeignKey("ProductVariantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Customer");
 
                     b.Navigation("ProductVariant");
                 });
@@ -1552,13 +1575,13 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.HasOne("Gulafshan.Domain.Entities.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Gulafshan.Domain.Entities.Address", "ShippingAddress")
                         .WithMany()
                         .HasForeignKey("ShippingAddressId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Customer");
@@ -1577,13 +1600,13 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.HasOne("Gulafshan.Domain.Entities.Store", "Store")
                         .WithMany()
                         .HasForeignKey("StoreId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Gulafshan.Domain.Entities.ProductVariant", "Variant")
                         .WithMany()
                         .HasForeignKey("VariantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Order");
@@ -1628,6 +1651,12 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.HasOne("Gulafshan.Domain.Entities.CategoryAttribute", "CategoryAttribute")
                         .WithMany()
                         .HasForeignKey("CategoryAttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Gulafshan.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

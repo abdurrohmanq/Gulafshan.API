@@ -10,8 +10,7 @@ namespace Gulafshan.Client
         {
             var response = await http.GetAsync($"/api/v1/customers/user/{userId}");
             response.EnsureSuccessStatusCode();
-            var content = await response.Content.ReadAsStringAsync();
-            return Guid.Parse(content);
+            return await response.Content.ReadFromJsonAsync<Guid>();
         }
 
         public async Task<(Guid SellerId, Guid StoreId)> GetSellerIds(Guid userId)

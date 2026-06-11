@@ -33,6 +33,21 @@ namespace Gulafshan.Domain.Entities
 
         public IReadOnlyList<InquiryMedia> Media => _media.AsReadOnly();
 
+        internal static InquiryMessage Create(
+            Guid inquiryId,
+            string content,
+            string senderName,
+            bool isSeller)
+            => new()
+            {
+                Id = Guid.NewGuid(),
+                InquiryId = inquiryId,
+                Content = content,
+                SenderName = senderName,
+                IsSeller = isSeller,
+                IsRead = false
+            };
+
         public void MarkAsRead() => IsRead = true;
     }
 }

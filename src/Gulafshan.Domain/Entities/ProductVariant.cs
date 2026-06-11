@@ -98,6 +98,31 @@ namespace Gulafshan.Domain.Entities
                 IsActive = true
             };
 
+        /// <summary>Qo'shimcha (default bo'lmagan) variant yaratadi — masalan boshqa idish hajmi.</summary>
+        public static ProductVariant Create(
+            Guid productId,
+            string? sku,
+            decimal price,
+            decimal? compareAtPrice,
+            int stockQuantity,
+            string? potSize,
+            float? heightCm,
+            int? ageMonths)
+            => new()
+            {
+                Id = Guid.NewGuid(),
+                ProductId = productId,
+                Sku = sku ?? string.Empty,
+                Price = price,
+                CompareAtPrice = compareAtPrice,
+                StockQuantity = stockQuantity,
+                PotSize = potSize,
+                HeightCm = heightCm,
+                AgeMonths = ageMonths,
+                IsDefault = false,
+                IsActive = true
+            };
+
         public void Update(
             decimal price,
             decimal? compareAtPrice,
@@ -113,5 +138,25 @@ namespace Gulafshan.Domain.Entities
             HeightCm = heightCm;
             AgeMonths = ageMonths;
         }
+
+        /// <summary>Stok miqdorini mutlaq qiymatga o'rnatadi (seller boshqaruvi).</summary>
+        public void AdjustStock(int quantity) => StockQuantity = Math.Max(0, quantity);
+
+        /// <summary>Stokni rezerv qiladi (checkout). Chaqirishdan oldin handler AvailableQuantity'ni tekshiradi.</summary>
+        public void Reserve(int quantity) => ReservedQuantity += quantity;
+
+        /// <summary>Rezervni bo'shatadi (buyurtma bekor qilinganda yoki savatdan o'chirilganda).</summary>
+        public void ReleaseReservation(int quantity)
+            => ReservedQuantity = Math.Max(0, ReservedQuantity - quantity);
+
+        /// <summary>Sotuvni yakunlaydi (yetkazib berilganda): stokdan ham, rezervdan ham ayiradi.</summary>
+        public void ConfirmSale(int quantity)
+        {
+            StockQuantity = Math.Max(0, StockQuantity - quantity);
+            ReservedQuantity = Math.Max(0, ReservedQuantity - quantity);
+        }
+
+        public void Activate() => IsActive = true;
+        public void Deactivate() => IsActive = false;
     }
 }

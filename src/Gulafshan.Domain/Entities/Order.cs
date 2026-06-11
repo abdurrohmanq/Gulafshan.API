@@ -134,5 +134,17 @@ namespace Gulafshan.Domain.Entities
             Status = OrderStatus.Delivered;
             CompletedAtUtc = DateTime.UtcNow;
         }
+
+        /// <summary>Faqat to'lov/jo'natishdan oldin bekor qilish mumkin.</summary>
+        public bool CanBeCancelled => Status is OrderStatus.Pending or OrderStatus.Confirmed;
+
+        public void Cancel()
+        {
+            Status = OrderStatus.Cancelled;
+            CancelledAtUtc = DateTime.UtcNow;
+
+            foreach (var item in _items)
+                item.Cancel();
+        }
     }
 }

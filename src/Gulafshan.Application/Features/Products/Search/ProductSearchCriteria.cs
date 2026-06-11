@@ -32,6 +32,14 @@ public sealed record ProductSearchCriteria
     public double? MinRating { get; init; }
     public bool FeaturedOnly { get; init; }
 
+    /// <summary>
+    /// Dinamik kategoriya-atribut filtrlari: slug → tanlangan qiymatlar.
+    /// Masalan { "flower-color": ["Qizil","Oq"], "material": ["Keramika"] }.
+    /// Turli atributlar AND, bir atribut ichidagi qiymatlar OR.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> Attributes { get; init; }
+        = new Dictionary<string, IReadOnlyList<string>>();
+
     public ProductSortOption Sort { get; init; } = ProductSortOption.Relevance;
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 24;
