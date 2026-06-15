@@ -16,7 +16,9 @@ internal sealed class UserResolver : IUserResolver
 
     public ClaimsPrincipal User => Principal ?? new ClaimsPrincipal();
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated ?? false;
-    public bool IsAdmin => Roles.Contains(GulafashanRoles.Admin, StringComparer.OrdinalIgnoreCase);
+    public bool IsAdmin =>
+        Roles.Contains(GulafashanRoles.Admin, StringComparer.OrdinalIgnoreCase)
+        || Roles.Contains(GulafashanRoles.SuperAdmin, StringComparer.OrdinalIgnoreCase);
     public string UserName => Principal?.Identity?.Name ?? string.Empty;
     public Guid UserId => Principal?.GetUserId() ?? Guid.Empty;
     public Guid? CustomerId => Principal?.GetCustomerId();

@@ -54,8 +54,12 @@ namespace Gulafshan.Domain.Entities
                 PhoneNumber = phoneNumber,
                 Email = email,
                 About = about,
-                IsActive = true
+                // Admin sotuvchi arizasini tasdiqlamaguncha do'kon faol emas.
+                IsActive = false
             };
+
+        public void Activate() => IsActive = true;
+        public void Deactivate() => IsActive = false;
 
         public void Update(
             string name,

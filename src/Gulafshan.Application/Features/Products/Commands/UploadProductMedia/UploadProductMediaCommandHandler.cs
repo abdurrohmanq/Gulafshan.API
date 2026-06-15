@@ -80,6 +80,8 @@ internal sealed class UploadProductMediaCommandHandler(
         }
 
         db.ProductMedias.Add(media);
+        // Yangi rasm (ayniqsa birinchisi — primary) qo'shilgani uchun ES hujjatini yangilaymiz.
+        product.RequestReindex();
         await db.SaveChangesAsync(cancellationToken);
 
         return media.Id;

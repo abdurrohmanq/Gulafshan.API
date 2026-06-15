@@ -1,7 +1,10 @@
 using Gulafshan.API.Extensions;
+using Gulafshan.Application.Features.Sellers.Commands.ApproveSeller;
 using Gulafshan.Application.Features.Sellers.Commands.CreateSeller;
 using Gulafshan.Application.Features.Sellers.Commands.DeleteSeller;
+using Gulafshan.Application.Features.Sellers.Commands.RejectSeller;
 using Gulafshan.Application.Features.Sellers.Commands.UpdateSeller;
+using Gulafshan.Application.Features.Sellers.Queries.GetMySellerStatus;
 using Gulafshan.Application.Features.Sellers.Queries.GetSellerById;
 using Gulafshan.Application.Features.Sellers.Queries.GetSellerIdsByUserId;
 using Gulafshan.Application.Features.Sellers.Queries.GetSellers;
@@ -159,7 +162,78 @@ internal sealed class GetSellerIdsByUserIdEndpoint : IEndpoint
     }
 }
 
+internal sealed class GetMySellerStatusEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/v1/sellers/me", async (
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetMySellerStatusQuery(), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetMySellerStatus")
+        .WithTags("Sellers")
+        .RequireAuthorization()
+        .Produces<MySellerStatusModel>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed class ApproveSellerEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/v1/sellers/{id:guid}/approve", async (
+            Guid id,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new ApproveSellerCommand(id), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("ApproveSeller")
+        .WithTags("Sellers")
+        .RequireAuthorization(policy => policy.RequireRole("Admin", "SuperAdmin"))
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed class RejectSellerEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/v1/sellers/{id:guid}/reject", async (
+            Guid id,
+            RejectSellerRequest request,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new RejectSellerCommand(id, request.Reason), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("RejectSeller")
+        .WithTags("Sellers")
+        .RequireAuthorization(policy => policy.RequireRole("Admin", "SuperAdmin"))
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
 internal sealed record SellerIdsResponse(Guid SellerId, Guid StoreId);
+
+internal sealed record RejectSellerRequest(string Reason);
 
 internal sealed record UpdateSellerRequest(
     string FirstName,

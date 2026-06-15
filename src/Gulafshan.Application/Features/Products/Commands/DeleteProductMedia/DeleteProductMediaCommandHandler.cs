@@ -33,6 +33,8 @@ internal sealed class DeleteProductMediaCommandHandler(
         if (media is null)
             return DomainErrors.Media.NotFound;
 
+        var product = media.Product;
+
         var pathsToDelete = new List<string>();
         pathsToDelete.Add(ExtractPath(media.OriginalUrl));
         if (media.MediumUrl is not null) pathsToDelete.Add(ExtractPath(media.MediumUrl));
@@ -56,6 +58,10 @@ internal sealed class DeleteProductMediaCommandHandler(
                 await db.SaveChangesAsync(cancellationToken);
             }
         }
+
+        // Thumbnail o'zgargan bo'lishi mumkin — ES hujjatini yangilaymiz.
+        product.RequestReindex();
+        await db.SaveChangesAsync(cancellationToken);
 
         return Result.Deleted;
     }

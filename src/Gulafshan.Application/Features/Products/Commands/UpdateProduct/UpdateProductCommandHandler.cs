@@ -40,11 +40,14 @@ internal sealed class UpdateProductCommandHandler(
         if (categoryValidation.IsError)
             return categoryValidation.Errors;
 
-        var attributes = request.Attributes ?? [];
-        var attributeValidation = await attributeValidator.ValidateAsync(
-            request.CategoryId, attributes, cancellationToken);
-        if (attributeValidation.IsError)
-            return attributeValidation.Errors;
+        // Attributes == null → tegmaymiz (mavjudini saqlaymiz); [] → tozalaymiz; ro'yxat → almashtiramiz.
+        if (request.Attributes is not null)
+        {
+            var attributeValidation = await attributeValidator.ValidateAsync(
+                request.CategoryId, request.Attributes, cancellationToken);
+            if (attributeValidation.IsError)
+                return attributeValidation.Errors;
+        }
 
         product.Update(
             request.CategoryId,
@@ -55,7 +58,9 @@ internal sealed class UpdateProductCommandHandler(
 
         ApplyPricing(product, request.Pricing);
         ApplyCareGuide(product, request.CareGuide);
-        await ReplaceAttributeValuesAsync(product.Id, attributes, cancellationToken);
+
+        if (request.Attributes is not null)
+            await ReplaceAttributeValuesAsync(product.Id, request.Attributes, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
 

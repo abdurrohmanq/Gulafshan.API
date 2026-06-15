@@ -50,8 +50,23 @@ public sealed class Seller : AuditableEntity
             MiddleName = middleName,
             Phone = phone,
             StoreId = storeId,
-            Status = SellerStatus.Draft
+            // Ariza adminga yuborildi — tasdiqlashni kutadi.
+            Status = SellerStatus.Pending
         };
+
+    /// <summary>Admin arizani tasdiqladi — sotuvchi savdo qila oladi.</summary>
+    public void Approve()
+    {
+        Status = SellerStatus.Active;
+        RejectionReason = null;
+    }
+
+    /// <summary>Admin arizani rad etdi (sababi bilan). Sotuvchi tuzatib qayta yuborishi mumkin.</summary>
+    public void Reject(string reason)
+    {
+        Status = SellerStatus.Rejected;
+        RejectionReason = reason;
+    }
 
     public void Update(
         string firstName,

@@ -15,8 +15,15 @@ internal sealed class GetProductsQueryHandler(IApplicationDbContext db)
         GetProductsQuery request,
         CancellationToken cancellationToken)
     {
-        var result = await db.Products
-            .AsNoTracking()
+        var query = db.Products.AsNoTracking();
+
+        // Narx oralig'i — asosiy variant narxi bo'yicha (generik filter Product entity'da narxni ko'rmaydi).
+        if (request.MinPrice is not null)
+            query = query.Where(p => p.Variants.Any(v => v.IsDefault && v.Price >= request.MinPrice));
+        if (request.MaxPrice is not null)
+            query = query.Where(p => p.Variants.Any(v => v.IsDefault && v.Price <= request.MaxPrice));
+
+        var result = await query
             .ToPagedListAsync<Product, ProductModel>(
                 request,
                 q => q.Select(p => new ProductModel

@@ -14,6 +14,8 @@ internal sealed class DatabaseInitializer(
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
+        var categorySeeder = scope.ServiceProvider.GetRequiredService<CategorySeeder>();
+        var categoryAttributeSeeder = scope.ServiceProvider.GetRequiredService<CategoryAttributeSeeder>();
 
         try
         {
@@ -28,6 +30,8 @@ internal sealed class DatabaseInitializer(
         }
 
         await seeder.SeedAsync(cancellationToken);
+        await categorySeeder.SeedAsync(cancellationToken);
+        await categoryAttributeSeeder.SeedAsync(cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

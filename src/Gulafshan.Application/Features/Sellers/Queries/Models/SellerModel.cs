@@ -30,4 +30,6 @@ public sealed record SellerModel
     public string? RejectionReason { get; init; }
 
     public Guid StoreId { get; init; }
+    public string StoreName { get; init; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; init; }
 }

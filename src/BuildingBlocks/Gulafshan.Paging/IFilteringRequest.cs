@@ -10,7 +10,8 @@
 
         string? Logic { get; set; }
 
-        IFilteringRequest[]? Filters { get; set; }
+        // Concrete tip — System.Text.Json interfeys massivini deserializatsiya qila olmaydi.
+        FilteringRequest[]? Filters { get; set; }
 
         IList<IFilteringRequest> All();
 

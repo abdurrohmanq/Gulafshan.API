@@ -32,6 +32,10 @@ internal sealed class SetPrimaryMediaCommandHandler(
 
         target.SetAsPrimary();
 
+        var product = await db.Products
+            .FirstOrDefaultAsync(p => p.Id == request.ProductId, cancellationToken);
+        product?.RequestReindex();
+
         await db.SaveChangesAsync(cancellationToken);
         return Result.Updated;
     }

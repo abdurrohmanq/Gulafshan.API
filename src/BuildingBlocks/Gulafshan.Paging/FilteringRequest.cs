@@ -36,7 +36,7 @@ namespace Gulafshan.Paging
         /// Gets or sets the child filter expressions. Set to <c>null</c> if there are no child expressions.
         /// </summary>
         [DataMember(Name = "filters")]
-        public IFilteringRequest[]? Filters { get; set; }
+        public FilteringRequest[]? Filters { get; set; }
 
 
         /// <summary>

@@ -40,7 +40,9 @@ internal sealed class GetSellersQueryHandler(IApplicationDbContext db)
                     BankCardHolderName = s.BankCardHolderName,
                     Status = s.Status,
                     RejectionReason = s.RejectionReason,
-                    StoreId = s.StoreId
+                    StoreId = s.StoreId,
+                    StoreName = s.Store.Name,
+                    CreatedAt = s.CreatedAt
                 }));
 
         return result;

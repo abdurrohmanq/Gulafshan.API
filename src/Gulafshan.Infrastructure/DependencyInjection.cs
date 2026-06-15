@@ -52,6 +52,8 @@ public static class DependencyInjection
             sp.GetRequiredService<ApplicationDbContext>());
 
         services.AddScoped<DataSeeder>();
+        services.AddScoped<CategorySeeder>();
+        services.AddScoped<CategoryAttributeSeeder>();
         services.AddHostedService<DatabaseInitializer>();
 
         return services;
