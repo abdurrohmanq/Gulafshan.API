@@ -85,6 +85,7 @@ public static class DependencyInjection
 
         services.AddScoped<IProductIndexer, ElasticProductIndexer>();
         services.AddScoped<IProductSearchService, ElasticProductSearchService>();
+        services.AddScoped<IProductSearchAdmin, ProductSearchAdmin>();
 
         services.AddHostedService<ProductSearchIndexInitializer>();
         services.AddHostedService<OutboxProcessor>();

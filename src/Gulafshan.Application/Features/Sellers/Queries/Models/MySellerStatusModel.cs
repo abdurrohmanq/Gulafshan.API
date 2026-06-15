@@ -11,4 +11,7 @@ public sealed record MySellerStatusModel
     public string? RejectionReason { get; init; }
     public string StoreName { get; init; } = string.Empty;
     public string StoreSlug { get; init; } = string.Empty;
+
+    /// <summary>Sotuvchining to'liq ismi (header'da ko'rsatish uchun).</summary>
+    public string FullName { get; init; } = string.Empty;
 }

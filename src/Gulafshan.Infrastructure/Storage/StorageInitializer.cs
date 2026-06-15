@@ -22,12 +22,16 @@ internal sealed class StorageInitializer(
                 new BucketExistsArgs().WithBucket(bucket),
                 cancellationToken);
 
-            if (exists) return;
+            if (!exists)
+            {
+                await minio.MakeBucketAsync(
+                    new MakeBucketArgs().WithBucket(bucket),
+                    cancellationToken);
+                logger.LogInformation("Created bucket '{Bucket}'", bucket);
+            }
 
-            await minio.MakeBucketAsync(
-                new MakeBucketArgs().WithBucket(bucket),
-                cancellationToken);
-
+            // Policy'ni HAR DOIM qo'llaymiz (idempotent) — bucket oldingi run'da policy'siz
+            // yaratilgan bo'lishi mumkin. Aks holda mahsulot rasmlari anonim GET'da 403 beradi.
             var policy = $$"""
                 {
                     "Version": "2012-10-17",
@@ -44,7 +48,7 @@ internal sealed class StorageInitializer(
                 new SetPolicyArgs().WithBucket(bucket).WithPolicy(policy),
                 cancellationToken);
 
-            logger.LogInformation("Created bucket '{Bucket}' with public read policy", bucket);
+            logger.LogInformation("Ensured public read policy on bucket '{Bucket}'", bucket);
         }
         catch (Exception ex)
         {

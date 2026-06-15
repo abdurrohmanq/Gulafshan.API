@@ -1,6 +1,7 @@
 using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Products.Commands.CreateProduct;
 using Gulafshan.Application.Features.Products.Commands.DeleteProduct;
+using Gulafshan.Application.Features.Products.Commands.ReindexProducts;
 using Gulafshan.Application.Features.Products.Commands.UpdateProduct;
 using Gulafshan.Application.Features.Products.Common;
 using Gulafshan.Application.Features.Products.Queries.GetProductById;
@@ -130,6 +131,27 @@ internal sealed class SearchProductsEndpoint : IEndpoint
         .WithName("SearchProducts")
         .WithTags("Products")
         .Produces<ProductSearchResult>(StatusCodes.Status200OK);
+    }
+}
+
+internal sealed class ReindexProductsEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/v1/products/reindex", async (
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new ReindexProductsCommand(), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("ReindexProducts")
+        .WithTags("Products")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
 

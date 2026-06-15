@@ -52,6 +52,11 @@ internal sealed class ProductSearchIndexInitializer(
     {
         var client = httpClientFactory.CreateClient(ElasticConstants.HttpClientName);
         var index = settings.Value.ProductsIndex;
+        var alias = settings.Value.ProductsAlias;
+
+        // Avval template — indexer index yo'qligida hujjat yozsa, ES uni avtomatik
+        // yaratadi; template bo'lmasa dynamic (text) mapping qo'llanib aggregation buziladi.
+        await EnsureTemplateAsync(client, index, alias, cancellationToken);
 
         var head = await client.GetAsync($"/{index}", cancellationToken);
         if (head.StatusCode == HttpStatusCode.OK)
@@ -60,94 +65,26 @@ internal sealed class ProductSearchIndexInitializer(
             return;
         }
 
-        var body = BuildIndexDefinition(settings.Value.ProductsAlias);
+        var body = ProductSearchIndexDefinition.Build(alias);
         var response = await client.PutAsync(
             $"/{index}",
             JsonContent.Create(body, options: ElasticJson.Options),
             cancellationToken);
 
         response.EnsureSuccessStatusCode();
-        logger.LogInformation("Created Elasticsearch index '{Index}' with alias '{Alias}'",
-            index, settings.Value.ProductsAlias);
+        logger.LogInformation("Created Elasticsearch index '{Index}' with alias '{Alias}'", index, alias);
     }
 
-    private static object BuildIndexDefinition(string alias) => new
+    private async Task EnsureTemplateAsync(
+        HttpClient client, string index, string alias, CancellationToken cancellationToken)
     {
-        aliases = new Dictionary<string, object> { [alias] = new { } },
-        settings = new
-        {
-            number_of_shards = 1,
-            number_of_replicas = 0,
-            analysis = new
-            {
-                analyzer = new
-                {
-                    gulafshan_folded = new
-                    {
-                        type = "custom",
-                        tokenizer = "standard",
-                        filter = new[] { "lowercase", "asciifolding" }
-                    }
-                }
-            }
-        },
-        mappings = new
-        {
-            properties = new Dictionary<string, object>
-            {
-                ["id"] = Keyword(),
-                ["slug"] = Keyword(),
-                ["name"] = TextWithKeyword(),
-                ["description"] = Text(),
-                ["thumbnailUrl"] = new { type = "keyword", index = false },
-                ["storeId"] = Keyword(),
-                ["storeName"] = TextWithKeyword(),
-                ["storeSlug"] = Keyword(),
-                ["categoryId"] = Keyword(),
-                ["categoryIds"] = Keyword(),
-                ["categoryName"] = TextWithKeyword(),
-                ["categoryNameRu"] = Text(),
-                ["price"] = Type("double"),
-                ["compareAtPrice"] = Type("double"),
-                ["hasDiscount"] = Type("boolean"),
-                ["discountPercent"] = Type("integer"),
-                ["minPrice"] = Type("double"),
-                ["maxPrice"] = Type("double"),
-                ["averageRating"] = Type("float"),
-                ["reviewCount"] = Type("integer"),
-                ["viewCount"] = Type("integer"),
-                ["inStock"] = Type("boolean"),
-                ["difficulty"] = Keyword(),
-                ["lightNeed"] = Keyword(),
-                ["watering"] = Keyword(),
-                ["humidity"] = Keyword(),
-                ["toxicity"] = Keyword(),
-                ["petSafe"] = Type("boolean"),
-                ["potSizes"] = Keyword(),
-                ["heightCm"] = Type("float"),
-                ["attributes"] = new
-                {
-                    type = "nested",
-                    properties = new Dictionary<string, object>
-                    {
-                        ["slug"] = new { type = "keyword" },
-                        ["value"] = new { type = "keyword" }
-                    }
-                },
-                ["isFeatured"] = Type("boolean"),
-                ["createdAt"] = Type("date"),
-                ["updatedAt"] = Type("date")
-            }
-        }
-    };
+        var body = ProductSearchIndexDefinition.BuildTemplate(index, alias);
+        var response = await client.PutAsync(
+            $"/_index_template/{index}_template",
+            JsonContent.Create(body, options: ElasticJson.Options),
+            cancellationToken);
 
-    private static object Type(string type) => new { type };
-    private static object Keyword() => new { type = "keyword" };
-    private static object Text() => new { type = "text", analyzer = "gulafshan_folded" };
-    private static object TextWithKeyword() => new
-    {
-        type = "text",
-        analyzer = "gulafshan_folded",
-        fields = new { keyword = new { type = "keyword" } }
-    };
+        response.EnsureSuccessStatusCode();
+        logger.LogInformation("Ensured Elasticsearch index template for '{Index}'", index);
+    }
 }

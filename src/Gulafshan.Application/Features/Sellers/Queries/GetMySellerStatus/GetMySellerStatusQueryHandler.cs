@@ -27,7 +27,8 @@ internal sealed class GetMySellerStatusQueryHandler(
                 Status = s.Status,
                 RejectionReason = s.RejectionReason,
                 StoreName = s.Store.Name,
-                StoreSlug = s.Store.Slug
+                StoreSlug = s.Store.Slug,
+                FullName = s.LastName + " " + s.FirstName
             })
             .FirstOrDefaultAsync(cancellationToken);
 
