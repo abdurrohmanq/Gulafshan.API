@@ -2,6 +2,7 @@ using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Products.Commands.CreateProduct;
 using Gulafshan.Application.Features.Products.Commands.DeleteProduct;
 using Gulafshan.Application.Features.Products.Commands.ReindexProducts;
+using Gulafshan.Application.Features.Products.Commands.SetProductFeatured;
 using Gulafshan.Application.Features.Products.Commands.UpdateProduct;
 using Gulafshan.Application.Features.Products.Common;
 using Gulafshan.Application.Features.Products.Queries.GetProductById;
@@ -68,6 +69,30 @@ internal sealed class UpdateProductEndpoint : IEndpoint
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict);
+    }
+}
+
+internal sealed class SetProductFeaturedEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPut("/api/v1/products/{id:guid}/featured", async (
+            Guid id,
+            SetProductFeaturedRequest request,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new SetProductFeaturedCommand(id, request.IsFeatured), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("SetProductFeatured")
+        .WithTags("Products")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }
 
@@ -185,3 +210,5 @@ internal sealed record UpdateProductRequest(
     ProductPricingData Pricing,
     CareGuideData? CareGuide,
     IReadOnlyList<ProductAttributeData>? Attributes);
+
+internal sealed record SetProductFeaturedRequest(bool IsFeatured);

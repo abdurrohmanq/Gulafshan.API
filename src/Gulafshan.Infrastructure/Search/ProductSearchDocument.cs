@@ -13,6 +13,9 @@ internal sealed class ProductSearchDocument
     public string Name { get; init; } = string.Empty;
     public string? Description { get; init; }
 
+    /// <summary>Default variant Id — kartochkadan to'g'ridan-to'g'ri savatga qo'shish uchun.</summary>
+    public Guid? DefaultVariantId { get; init; }
+
     // ─── Display ───
     public string? ThumbnailUrl { get; init; }
     public Guid StoreId { get; init; }
@@ -24,6 +27,8 @@ internal sealed class ProductSearchDocument
     public List<Guid> CategoryIds { get; init; } = [];
     public string CategoryName { get; init; } = string.Empty;
     public string? CategoryNameRu { get; init; }
+    /// <summary>O'z kategoriyasi + barcha ota-kategoriyalar nomlari — ierarxik text qidiruv uchun.</summary>
+    public List<string> CategoryNames { get; init; } = [];
 
     // ─── Narx ───
     public decimal Price { get; init; }

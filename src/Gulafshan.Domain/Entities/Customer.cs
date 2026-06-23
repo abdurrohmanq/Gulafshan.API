@@ -29,4 +29,7 @@ public sealed class Customer : AuditableEntity
         LastName = lastName;
         MiddleName = middleName;
     }
+
+    /// <summary>Asosiy (default) yetkazib berish manzilini o'rnatadi.</summary>
+    public void SetAddress(Guid addressId) => AddressId = addressId;
 }

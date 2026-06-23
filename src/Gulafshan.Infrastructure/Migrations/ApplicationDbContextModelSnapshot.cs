@@ -949,10 +949,15 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
+                    b.Property<Guid?>("VariantId")
+                        .HasColumnType("uuid");
+
                     b.Property<int?>("Width")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("VariantId");
 
                     b.HasIndex("ProductId", "IsPrimary")
                         .IsUnique()
@@ -960,6 +965,8 @@ namespace Gulafshan.Infrastructure.Migrations
                         .HasFilter("\"IsPrimary\" = true");
 
                     b.HasIndex("ProductId", "SortOrder");
+
+                    b.HasIndex("ProductId", "VariantId", "SortOrder");
 
                     b.ToTable("ProductMedias");
                 });
@@ -1698,7 +1705,14 @@ namespace Gulafshan.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Gulafshan.Domain.Entities.ProductVariant", "Variant")
+                        .WithMany()
+                        .HasForeignKey("VariantId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Product");
+
+                    b.Navigation("Variant");
                 });
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.ProductVariant", b =>

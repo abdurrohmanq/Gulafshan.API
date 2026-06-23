@@ -27,12 +27,20 @@ internal sealed class UploadProductMediaCommandHandler(
 
         var product = await db.Products
             .Include(p => p.Media)
+            .Include(p => p.Variants)
             .FirstOrDefaultAsync(
                 p => p.Id == request.ProductId && p.StoreId == storeId,
                 cancellationToken);
 
         if (product is null)
             return DomainErrors.Product.NotFound;
+
+        if (request.VariantId.HasValue)
+        {
+            var variantBelongs = product.Variants.Any(v => v.Id == request.VariantId.Value);
+            if (!variantBelongs)
+                return DomainErrors.Media.VariantNotBelongToProduct;
+        }
 
         var folder = $"products/{product.Id}";
 
@@ -49,15 +57,26 @@ internal sealed class UploadProductMediaCommandHandler(
 
             var sortOrder = product.Media.Count;
 
-            media = ProductMedia.CreateImage(
-                product.Id,
-                storage.GetPublicUrl(uploaded.OriginalPath),
-                storage.GetPublicUrl(uploaded.MediumPath),
-                storage.GetPublicUrl(uploaded.ThumbnailPath),
-                uploaded.FileSizeBytes,
-                uploaded.Width,
-                uploaded.Height,
-                sortOrder);
+            media = request.VariantId.HasValue
+                ? ProductMedia.CreateImageForVariant(
+                    product.Id,
+                    request.VariantId.Value,
+                    storage.GetPublicUrl(uploaded.OriginalPath),
+                    storage.GetPublicUrl(uploaded.MediumPath),
+                    storage.GetPublicUrl(uploaded.ThumbnailPath),
+                    uploaded.FileSizeBytes,
+                    uploaded.Width,
+                    uploaded.Height,
+                    sortOrder)
+                : ProductMedia.CreateImage(
+                    product.Id,
+                    storage.GetPublicUrl(uploaded.OriginalPath),
+                    storage.GetPublicUrl(uploaded.MediumPath),
+                    storage.GetPublicUrl(uploaded.ThumbnailPath),
+                    uploaded.FileSizeBytes,
+                    uploaded.Width,
+                    uploaded.Height,
+                    sortOrder);
         }
         else
         {

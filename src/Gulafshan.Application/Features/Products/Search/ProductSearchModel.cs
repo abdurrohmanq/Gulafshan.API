@@ -18,6 +18,9 @@ public sealed record ProductSearchModel
     public Guid CategoryId { get; init; }
     public string CategoryName { get; init; } = string.Empty;
 
+    /// <summary>Default variant Id — kartochkadan to'g'ridan-to'g'ri savatga qo'shish uchun.</summary>
+    public Guid? DefaultVariantId { get; init; }
+
     /// <summary>Default variant narxi — ko'rsatish uchun.</summary>
     public decimal Price { get; init; }
     public decimal? CompareAtPrice { get; init; }

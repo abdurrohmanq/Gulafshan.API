@@ -11,6 +11,13 @@ namespace Gulafshan.Domain.Entities
         public Product Product { get; private set; } = null!;
 
         /// <summary>
+        /// null = umumiy rasm (barcha variantlarga ko'rinadi).
+        /// qiymat = faqat shu variantga xos rasm.
+        /// </summary>
+        public Guid? VariantId { get; private set; }
+        public ProductVariant? Variant { get; private set; }
+
+        /// <summary>
         /// Bu media turini ko'rsatadi.
         /// Masalan, rasm (image) yoki video (video).
         /// </summary>
@@ -120,6 +127,39 @@ namespace Gulafshan.Domain.Entities
             };
         }
 
+        // Variantga xos rasm factory
+        public static ProductMedia CreateImageForVariant(
+            Guid productId,
+            Guid variantId,
+            string originalUrl,
+            string mediumUrl,
+            string thumbnailUrl,
+            long fileSize,
+            int width,
+            int height,
+            int sortOrder,
+            string? altText = null)
+        {
+            return new ProductMedia
+            {
+                Id = Guid.NewGuid(),
+                ProductId = productId,
+                VariantId = variantId,
+                Type = MediaType.Image,
+                OriginalUrl = originalUrl,
+                MediumUrl = mediumUrl,
+                ThumbnailUrl = thumbnailUrl,
+                FileSizeBytes = fileSize,
+                Width = width,
+                Height = height,
+                SortOrder = sortOrder,
+                AltText = altText,
+                IsPrimary = false   // variant rasmi global primary bo'lolmaydi
+            };
+        }
+
+        public void AssignToVariant(Guid variantId) => VariantId = variantId;
+        public void DetachFromVariant() => VariantId = null;
         public void SetAsPrimary() => IsPrimary = true;
         public void RemovePrimary() => IsPrimary = false;
         public void UpdateSortOrder(int order) => SortOrder = order;

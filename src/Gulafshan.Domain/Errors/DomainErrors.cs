@@ -241,6 +241,10 @@ public static class DomainErrors
 
     public static class Media
     {
+        public static readonly Error VariantNotBelongToProduct =
+            Error.Validation("Media.VariantNotBelongToProduct",
+                "Ko'rsatilgan variant bu mahsulotga tegishli emas.");
+
         public static readonly Error UnsupportedType =
             Error.Validation("Media.UnsupportedType",
                 "Faqat JPEG, PNG, WebP rasm va MP4, WebM video formatlar qo'llab-quvvatlanadi.");

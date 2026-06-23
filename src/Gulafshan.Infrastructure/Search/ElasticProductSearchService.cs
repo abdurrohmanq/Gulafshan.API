@@ -14,7 +14,7 @@ internal sealed class ElasticProductSearchService(
     : IProductSearchService
 {
     private static readonly string[] TextFields =
-        ["name^3", "categoryName^2", "categoryNameRu^2", "storeName^1.5", "description"];
+        ["name^3", "categoryName^2", "categoryNameRu^2", "categoryNames^1.5", "storeName^1.5", "description"];
 
     public async Task<ProductSearchResult> SearchAsync(
         ProductSearchCriteria criteria,
@@ -69,12 +69,36 @@ internal sealed class ElasticProductSearchService(
         object must = hasText
             ? new Dictionary<string, object>
             {
-                ["multi_match"] = new Dictionary<string, object>
+                ["bool"] = new Dictionary<string, object>
                 {
-                    ["query"] = c.Text!,
-                    ["fields"] = TextFields,
-                    ["fuzziness"] = "AUTO",
-                    ["type"] = "best_fields"
+                    ["should"] = new List<object>
+                    {
+                        // To'liq so'z + fuzziness; operator:and — barcha tokenlar mos kelishi shart
+                        new Dictionary<string, object>
+                        {
+                            ["multi_match"] = new Dictionary<string, object>
+                            {
+                                ["query"]     = c.Text!,
+                                ["fields"]    = TextFields,
+                                ["fuzziness"] = "AUTO",
+                                ["type"]      = "best_fields",
+                                ["operator"]  = "and",
+                                ["boost"]     = 2
+                            }
+                        },
+                        // Prefiks — "ver" → "Verbena", "spa" → "Spatifillum"
+                        new Dictionary<string, object>
+                        {
+                            ["multi_match"] = new Dictionary<string, object>
+                            {
+                                ["query"]          = c.Text!,
+                                ["fields"]         = TextFields,
+                                ["type"]           = "phrase_prefix",
+                                ["max_expansions"] = 15
+                            }
+                        }
+                    },
+                    ["minimum_should_match"] = 1
                 }
             }
             : new Dictionary<string, object> { ["match_all"] = new Dictionary<string, object>() };
@@ -262,6 +286,7 @@ internal sealed class ElasticProductSearchService(
         StoreSlug = d.StoreSlug,
         CategoryId = d.CategoryId,
         CategoryName = d.CategoryName,
+        DefaultVariantId = d.DefaultVariantId,
         Price = d.Price,
         CompareAtPrice = d.CompareAtPrice,
         HasDiscount = d.HasDiscount,

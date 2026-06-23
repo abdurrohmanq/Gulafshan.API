@@ -5,6 +5,7 @@ namespace Gulafshan.Application.Features.Products.Queries.Models;
 public sealed record ProductMediaModel
 {
     public Guid Id { get; init; }
+    public Guid? VariantId { get; init; }
     public MediaType Type { get; init; }
 
     public string OriginalUrl { get; init; } = string.Empty;

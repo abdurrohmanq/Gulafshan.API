@@ -1,4 +1,5 @@
 using Gulafshan.API.Extensions;
+using Gulafshan.Application.Features.Products.Commands.AssignMediaToVariant;
 using Gulafshan.Application.Features.Products.Commands.DeleteProductMedia;
 using Gulafshan.Application.Features.Products.Commands.ReorderProductMedia;
 using Gulafshan.Application.Features.Products.Commands.SetPrimaryMedia;
@@ -14,6 +15,7 @@ internal sealed class UploadProductMediaEndpoint : IEndpoint
     {
         app.MapPost("/api/v1/products/{productId:guid}/media", async (
             Guid productId,
+            [FromQuery] Guid? variantId,
             IFormFile file,
             ISender sender,
             CancellationToken ct) =>
@@ -22,6 +24,7 @@ internal sealed class UploadProductMediaEndpoint : IEndpoint
 
             var command = new UploadProductMediaCommand(
                 productId,
+                variantId,
                 stream,
                 file.FileName,
                 file.ContentType,
@@ -93,6 +96,36 @@ internal sealed class ReorderProductMediaEndpoint : IEndpoint
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
+
+internal sealed class AssignMediaToVariantEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPut("/api/v1/products/{productId:guid}/media/{mediaId:guid}/variant", async (
+            Guid productId,
+            Guid mediaId,
+            [FromBody] AssignMediaVariantRequest body,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(
+                new AssignMediaToVariantCommand(productId, mediaId, body.VariantId), ct);
+
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.NoContent();
+        })
+        .WithName("AssignMediaToVariant")
+        .WithTags("Product Media")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed record AssignMediaVariantRequest(Guid? VariantId);
 
 internal sealed class SetPrimaryMediaEndpoint : IEndpoint
 {

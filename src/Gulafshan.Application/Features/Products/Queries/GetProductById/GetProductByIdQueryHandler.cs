@@ -53,6 +53,7 @@ internal sealed class GetProductByIdQueryHandler(IApplicationDbContext db)
                     .Select(m => new ProductMediaModel
                     {
                         Id = m.Id,
+                        VariantId = m.VariantId,
                         Type = m.Type,
                         OriginalUrl = m.OriginalUrl,
                         MediumUrl = m.MediumUrl,

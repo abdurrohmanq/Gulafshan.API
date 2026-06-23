@@ -15,6 +15,14 @@ internal sealed class ProductMediaConfiguration : IEntityTypeConfiguration<Produ
             .HasForeignKey(m => m.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Variant o'chirilsa rasm o'chmaydi — VariantId = null bo'lib umumiyga aylanadi
+        builder.HasOne(m => m.Variant)
+            .WithMany()
+            .HasForeignKey(m => m.VariantId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(m => m.VariantId);
+        builder.HasIndex(m => new { m.ProductId, m.VariantId, m.SortOrder });
         builder.HasIndex(m => new { m.ProductId, m.SortOrder });
 
         builder.HasIndex(m => new { m.ProductId, m.IsPrimary })

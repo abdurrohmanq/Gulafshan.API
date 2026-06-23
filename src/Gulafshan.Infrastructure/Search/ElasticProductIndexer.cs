@@ -33,6 +33,10 @@ internal sealed class ElasticProductIndexer(
                 CategoryId = p.CategoryId,
                 CategoryName = p.Category.Name,
                 CategoryNameRu = p.Category.NameRu,
+                DefaultVariantId = p.Variants
+                    .Where(v => v.IsDefault)
+                    .Select(v => (Guid?)v.Id)
+                    .FirstOrDefault(),
                 ThumbnailUrl = p.Media
                     .Where(m => m.IsPrimary)
                     .Select(m => m.ThumbnailUrl)
@@ -120,18 +124,22 @@ internal sealed class ElasticProductIndexer(
             ? (int)Math.Round((compareAt!.Value - price) / compareAt.Value * 100)
             : 0;
 
+        var (categoryIds, categoryNames) = await ResolveCategoryAncestorsAsync(p.CategoryId, cancellationToken);
+
         return new ProductSearchDocument
         {
             Id = p.Id,
             Slug = p.Slug,
             Name = p.Name,
             Description = p.Description,
+            DefaultVariantId = p.DefaultVariantId,
             ThumbnailUrl = p.ThumbnailUrl,
             StoreId = p.StoreId,
             StoreName = p.StoreName,
             StoreSlug = p.StoreSlug,
             CategoryId = p.CategoryId,
-            CategoryIds = await ResolveCategoryAncestorsAsync(p.CategoryId, cancellationToken),
+            CategoryIds = categoryIds,
+            CategoryNames = categoryNames,
             CategoryName = p.CategoryName,
             CategoryNameRu = p.CategoryNameRu,
             Price = price,
@@ -179,29 +187,32 @@ internal sealed class ElasticProductIndexer(
     }
 
     /// <summary>
-    /// Kategoriya va uning barcha ota-bobolari ID'lari — subtree (ierarxik) facet uchun.
-    /// TODO: kategoriya daraxti kichik — keyinchalik IMemoryCache bilan keshlash mumkin.
+    /// Kategoriya va uning barcha ota-bobolari ID + nomlari — ierarxik facet va text qidiruv uchun.
     /// </summary>
-    private async Task<List<Guid>> ResolveCategoryAncestorsAsync(
+    private async Task<(List<Guid> Ids, List<string> Names)> ResolveCategoryAncestorsAsync(
         Guid categoryId,
         CancellationToken cancellationToken)
     {
         var links = await db.Categories
             .AsNoTracking()
-            .Select(c => new { c.Id, c.ParentId })
+            .Select(c => new { c.Id, c.ParentId, c.Name })
             .ToListAsync(cancellationToken);
 
         var parentOf = links.ToDictionary(c => c.Id, c => c.ParentId);
+        var nameOf   = links.ToDictionary(c => c.Id, c => c.Name);
 
-        var ancestors = new List<Guid>();
+        var ids   = new List<Guid>();
+        var names = new List<string>();
         Guid? current = categoryId;
-        while (current is not null && !ancestors.Contains(current.Value))
+        while (current is not null && !ids.Contains(current.Value))
         {
-            ancestors.Add(current.Value);
+            ids.Add(current.Value);
+            if (nameOf.TryGetValue(current.Value, out var name))
+                names.Add(name);
             current = parentOf.GetValueOrDefault(current.Value);
         }
 
-        return ancestors;
+        return (ids, names);
     }
 
     private sealed class ProductProjection
@@ -216,6 +227,7 @@ internal sealed class ElasticProductIndexer(
         public Guid CategoryId { get; init; }
         public string CategoryName { get; init; } = string.Empty;
         public string? CategoryNameRu { get; init; }
+        public Guid? DefaultVariantId { get; init; }
         public string? ThumbnailUrl { get; init; }
         public decimal? Price { get; init; }
         public decimal? CompareAtPrice { get; init; }

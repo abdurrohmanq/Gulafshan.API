@@ -7,6 +7,10 @@ public sealed class UploadProductMediaCommandValidator : AbstractValidator<Uploa
 {
     public UploadProductMediaCommandValidator()
     {
+        RuleFor(x => x.VariantId)
+            .Must(id => id == null || id != Guid.Empty)
+            .WithMessage("VariantId bo'sh Guid bo'lishi mumkin emas.");
+
         RuleFor(x => x.FileName)
             .NotEmpty().WithMessage("Fayl nomi bo'sh bo'lishi mumkin emas.");
 

@@ -130,6 +130,19 @@ namespace Gulafshan.Domain.Entities
         public void RequestReindex() => RaiseDomainEvent(new ProductIndexingRequested(Id));
 
         /// <summary>
+        /// Admin tomonidan "tavsiya etilamiz" (featured) holatini o'rnatadi.
+        /// IsFeatured ES'da rank/filtr bo'lgani uchun qayta indexlash so'raladi.
+        /// </summary>
+        public void SetFeatured(bool isFeatured)
+        {
+            if (IsFeatured == isFeatured)
+                return;
+
+            IsFeatured = isFeatured;
+            RequestReindex();
+        }
+
+        /// <summary>
         /// Tasdiqlangan sharhlardan qayta hisoblangan reyting va sharhlar sonini o'rnatadi.
         /// Reyting ES facet bo'lgani uchun qayta indexlash ham so'raladi.
         /// </summary>
@@ -138,6 +151,23 @@ namespace Gulafshan.Domain.Entities
             AverageRating = averageRating;
             ReviewCount = reviewCount;
             RequestReindex();
+        }
+
+        /// <summary>
+        /// Variant tanlanganda ko'rsatiladigan media tartibini qaytaradi:
+        /// variantga xos rasmlar oldinda, keyin umumiy rasmlar.
+        /// </summary>
+        public IReadOnlyList<ProductMedia> GetMediaForVariant(Guid? variantId)
+        {
+            var variantSpecific = _media
+                .Where(m => variantId.HasValue && m.VariantId == variantId)
+                .OrderBy(m => m.SortOrder);
+
+            var common = _media
+                .Where(m => m.VariantId == null)
+                .OrderBy(m => m.SortOrder);
+
+            return variantSpecific.Concat(common).ToList();
         }
     }
 }
