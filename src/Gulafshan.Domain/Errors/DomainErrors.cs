@@ -214,6 +214,21 @@ public static class DomainErrors
             Error.Validation("OrderItem.InvalidStatusTransition", "Bu holat o'zgarishi mumkin emas.");
     }
 
+    public static class Address
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Address.NotFound", "Manzil topilmadi.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Address.Forbidden", "Bu manzil sizga tegishli emas.");
+    }
+
+    public static class Geo
+    {
+        public static readonly Error GeocodeNotFound =
+            Error.NotFound("Geo.GeocodeNotFound", "Berilgan so'rov uchun manzil topilmadi.");
+    }
+
     public static class Customer
     {
         public static readonly Error NotFound =

@@ -1,12 +1,10 @@
 using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Customers.Commands.CreateCustomer;
-using Gulafshan.Application.Features.Customers.Commands.CreateCustomerAddress;
 using Gulafshan.Application.Features.Customers.Commands.DeleteCustomer;
 using Gulafshan.Application.Features.Customers.Commands.UpdateCustomer;
 using Gulafshan.Application.Features.Customers.Queries.GetCustomerById;
 using Gulafshan.Application.Features.Customers.Queries.GetCustomerIdByUserId;
 using Gulafshan.Application.Features.Customers.Queries.GetCustomers;
-using Gulafshan.Application.Features.Customers.Queries.GetMyAddresses;
 using Gulafshan.Application.Features.Customers.Queries.Models;
 using Gulafshan.Paging;
 using MediatR;
@@ -150,48 +148,6 @@ internal sealed class GetCustomerIdByUserIdEndpoint : IEndpoint
         .AllowAnonymous()
         .Produces<Guid>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status404NotFound);
-    }
-}
-
-internal sealed class GetMyAddressesEndpoint : IEndpoint
-{
-    public void MapEndpoint(IEndpointRouteBuilder app)
-    {
-        app.MapGet("/api/v1/customers/addresses", async (ISender sender, CancellationToken ct) =>
-        {
-            var result = await sender.Send(new GetMyAddressesQuery(), ct);
-            return result.IsError
-                ? result.Errors.ToProblemDetails()
-                : Results.Ok(result.Value);
-        })
-        .WithName("GetMyAddresses")
-        .WithTags("Customers")
-        .RequireAuthorization()
-        .Produces<IReadOnlyList<AddressModel>>(StatusCodes.Status200OK)
-        .ProducesProblem(StatusCodes.Status403Forbidden);
-    }
-}
-
-internal sealed class CreateCustomerAddressEndpoint : IEndpoint
-{
-    public void MapEndpoint(IEndpointRouteBuilder app)
-    {
-        app.MapPost("/api/v1/customers/addresses", async (
-            CreateCustomerAddressCommand command,
-            ISender sender,
-            CancellationToken ct) =>
-        {
-            var result = await sender.Send(command, ct);
-            return result.IsError
-                ? result.Errors.ToProblemDetails()
-                : Results.Created($"/api/v1/customers/addresses/{result.Value}", result.Value);
-        })
-        .WithName("CreateCustomerAddress")
-        .WithTags("Customers")
-        .RequireAuthorization()
-        .Produces<Guid>(StatusCodes.Status201Created)
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
 

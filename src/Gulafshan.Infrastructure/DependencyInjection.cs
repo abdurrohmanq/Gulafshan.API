@@ -26,7 +26,18 @@ public static class DependencyInjection
             .AddPersistence(configuration)
             .AddStorage(configuration)
             .AddSearch(configuration)
+            .AddGeocoding(configuration)
             .AddJwtAuthentication(configuration);
+
+        return services;
+    }
+
+    private static IServiceCollection AddGeocoding(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.Configure<YandexSettings>(configuration.GetSection(YandexSettings.SectionName));
+        services.AddHttpClient<IGeocodingService, Geocoding.YandexGeocodingService>();
 
         return services;
     }

@@ -71,6 +71,35 @@ namespace Gulafshan.Domain.Entities
             };
         }
 
+        public void Update(
+            string label,
+            Guid cityId,
+            string district,
+            string street,
+            string houseNumber,
+            string? entrance,
+            string? floor,
+            string? flat,
+            string? doorphone,
+            string? referencePoint,
+            double? latitude,
+            double? longitude)
+        {
+            Label = label;
+            CityId = cityId;
+            District = district;
+            Street = street;
+            HouseNumber = houseNumber;
+            Entrance = entrance;
+            Floor = floor;
+            Flat = flat;
+            Doorphone = doorphone;
+            ReferencePoint = referencePoint;
+            Location = latitude.HasValue && longitude.HasValue
+                ? new Point(longitude.Value, latitude.Value) { SRID = 4326 }
+                : null;
+        }
+
         public void SetAsDefault() => IsDefault = true;
         public void RemoveDefault() => IsDefault = false;
 
