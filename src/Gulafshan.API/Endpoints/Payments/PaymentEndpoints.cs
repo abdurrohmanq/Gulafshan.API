@@ -1,11 +1,36 @@
 using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Payments.Commands.ConfirmPayment;
 using Gulafshan.Application.Features.Payments.Commands.FailPayment;
+using Gulafshan.Application.Features.Payments.Queries.GetAllPayments;
 using Gulafshan.Application.Features.Payments.Queries.GetOrderPayments;
 using Gulafshan.Application.Features.Payments.Queries.Models;
+using Gulafshan.Paging;
 using MediatR;
 
 namespace Gulafshan.API.Endpoints.Payments;
+
+internal sealed class GetAllPaymentsEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        // Admin — barcha to'lovlar (handler IsAdmin tekshiradi).
+        app.MapPost("/api/v1/payments/admin/list", async (
+            GetAllPaymentsQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(query, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetAllPayments")
+        .WithTags("Payments")
+        .RequireAuthorization()
+        .Produces<PagedList<AdminPaymentModel>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+    }
+}
 
 internal sealed class GetOrderPaymentsEndpoint : IEndpoint
 {

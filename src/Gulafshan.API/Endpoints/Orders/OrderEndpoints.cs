@@ -2,6 +2,7 @@ using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Orders.Commands.CancelOrder;
 using Gulafshan.Application.Features.Orders.Commands.PlaceOrder;
 using Gulafshan.Application.Features.Orders.Commands.UpdateOrderItemStatus;
+using Gulafshan.Application.Features.Orders.Queries.GetAllOrders;
 using Gulafshan.Application.Features.Orders.Queries.GetMyOrders;
 using Gulafshan.Application.Features.Orders.Queries.GetOrderById;
 using Gulafshan.Application.Features.Orders.Queries.GetStoreOrderItems;
@@ -31,6 +32,29 @@ internal sealed class PlaceOrderEndpoint : IEndpoint
         .RequireAuthorization()
         .Produces<Guid>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+    }
+}
+
+internal sealed class GetAllOrdersEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        // Admin — barcha buyurtmalar (handler IsAdmin tekshiradi).
+        app.MapPost("/api/v1/orders/admin/list", async (
+            GetAllOrdersQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(query, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetAllOrders")
+        .WithTags("Orders")
+        .RequireAuthorization()
+        .Produces<PagedList<AdminOrderModel>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }

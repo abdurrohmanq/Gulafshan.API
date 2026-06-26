@@ -78,7 +78,8 @@ internal sealed class GetSellersEndpoint : IEndpoint
         })
         .WithName("GetSellers")
         .WithTags("Sellers")
-        .RequireAuthorization()
+        // Faqat admin — SellerModel passport/bank kartasi kabi maxfiy PII'ni o'z ichiga oladi.
+        .RequireAuthorization(policy => policy.RequireRole("Admin", "SuperAdmin"))
         .Produces<PagedList<SellerModel>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }

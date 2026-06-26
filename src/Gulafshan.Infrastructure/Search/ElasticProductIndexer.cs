@@ -71,6 +71,7 @@ internal sealed class ElasticProductIndexer(
                 AverageRating = p.AverageRating,
                 ReviewCount = p.ReviewCount,
                 ViewCount = p.ViewCount,
+                SoldCount = p.SoldCount,
                 IsFeatured = p.IsFeatured,
                 CreatedAt = p.CreatedAt,
                 UpdatedAt = p.UpdatedAt,
@@ -151,6 +152,7 @@ internal sealed class ElasticProductIndexer(
             AverageRating = (double)p.AverageRating,
             ReviewCount = p.ReviewCount,
             ViewCount = p.ViewCount,
+            SoldCount = p.SoldCount,
             InStock = p.InStock,
             Difficulty = p.Difficulty?.ToString(),
             LightNeed = p.LightNeed?.ToString(),
@@ -239,6 +241,7 @@ internal sealed class ElasticProductIndexer(
         public decimal AverageRating { get; init; }
         public int ReviewCount { get; init; }
         public int ViewCount { get; init; }
+        public int SoldCount { get; init; }
         public bool IsFeatured { get; init; }
         public DateTimeOffset CreatedAt { get; init; }
         public DateTimeOffset UpdatedAt { get; init; }

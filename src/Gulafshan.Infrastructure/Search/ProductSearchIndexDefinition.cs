@@ -79,6 +79,7 @@ internal static class ProductSearchIndexDefinition
             ["averageRating"] = Type("float"),
             ["reviewCount"] = Type("integer"),
             ["viewCount"] = Type("integer"),
+            ["soldCount"] = Type("integer"),
             ["inStock"] = Type("boolean"),
             ["difficulty"] = Keyword(),
             ["lightNeed"] = Keyword(),

@@ -22,6 +22,9 @@ public sealed record SearchProductsQuery : IRequest<ErrorOr<ProductSearchResult>
     public double? MinRating { get; init; }
     public bool FeaturedOnly { get; init; }
 
+    /// <summary>Faqat kamida bir marta sotilgan mahsulotlar (best-seller bo'limi uchun).</summary>
+    public bool SoldOnly { get; init; }
+
     /// <summary>Dinamik atribut filtrlari: slug → tanlangan qiymatlar.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Attributes { get; init; }
         = new Dictionary<string, IReadOnlyList<string>>();

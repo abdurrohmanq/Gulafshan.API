@@ -32,6 +32,9 @@ public sealed record ProductSearchCriteria
     public double? MinRating { get; init; }
     public bool FeaturedOnly { get; init; }
 
+    /// <summary>Faqat kamida bir marta sotilgan mahsulotlar (best-seller bo'limi uchun).</summary>
+    public bool SoldOnly { get; init; }
+
     /// <summary>
     /// Dinamik kategoriya-atribut filtrlari: slug → tanlangan qiymatlar.
     /// Masalan { "flower-color": ["Qizil","Oq"], "material": ["Keramika"] }.

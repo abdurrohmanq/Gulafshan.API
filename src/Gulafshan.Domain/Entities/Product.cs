@@ -61,6 +61,12 @@ namespace Gulafshan.Domain.Entities
         public int ViewCount { get; private set; }
 
         /// <summary>
+        /// Sotilgan umumiy dona soni (barcha buyurtmalardagi miqdorlar yig'indisi).
+        /// "Ko'p sotilganlar" tartibi shu bo'yicha — ES'da soldCount sifatida indexlanadi.
+        /// </summary>
+        public int SoldCount { get; private set; }
+
+        /// <summary>
         /// Bu mahsulotga tegishli parvarish qo'llanmasi.
         /// Masalan, o'simlikning parvarish talablari,
         /// sug'orish, yorug'lik, namlik va boshqa parametrlar.
@@ -128,6 +134,19 @@ namespace Gulafshan.Domain.Entities
         /// Elasticsearch hujjatini qayta indexlash kerakligini bildiradi.
         /// </summary>
         public void RequestReindex() => RaiseDomainEvent(new ProductIndexingRequested(Id));
+
+        /// <summary>
+        /// Buyurtma berilganda sotilgan dona sonini oshiradi (best-seller signali).
+        /// SoldCount ES'da rank bo'lgani uchun qayta indexlash so'raladi.
+        /// </summary>
+        public void RecordSale(int quantity)
+        {
+            if (quantity <= 0)
+                return;
+
+            SoldCount += quantity;
+            RequestReindex();
+        }
 
         /// <summary>
         /// Admin tomonidan "tavsiya etilamiz" (featured) holatini o'rnatadi.

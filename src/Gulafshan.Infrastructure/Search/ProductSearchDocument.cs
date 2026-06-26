@@ -42,6 +42,7 @@ internal sealed class ProductSearchDocument
     public double AverageRating { get; init; }
     public int ReviewCount { get; init; }
     public int ViewCount { get; init; }
+    public int SoldCount { get; init; }
 
     // ─── Stok ───
     public bool InStock { get; init; }

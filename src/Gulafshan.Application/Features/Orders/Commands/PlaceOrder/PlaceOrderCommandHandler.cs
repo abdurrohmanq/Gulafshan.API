@@ -79,6 +79,7 @@ internal sealed class PlaceOrderCommandHandler(
                 variant.Price);
 
             variant.Reserve(cartItem.Quantity);
+            variant.Product.RecordSale(cartItem.Quantity);
         }
 
         var payment = Payment.CreatePayment(order.Id, request.PaymentMethod, order.Total);

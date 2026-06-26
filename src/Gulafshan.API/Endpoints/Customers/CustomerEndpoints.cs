@@ -2,6 +2,7 @@ using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Customers.Commands.CreateCustomer;
 using Gulafshan.Application.Features.Customers.Commands.DeleteCustomer;
 using Gulafshan.Application.Features.Customers.Commands.UpdateCustomer;
+using Gulafshan.Application.Features.Customers.Queries.GetAllCustomers;
 using Gulafshan.Application.Features.Customers.Queries.GetCustomerById;
 using Gulafshan.Application.Features.Customers.Queries.GetCustomerIdByUserId;
 using Gulafshan.Application.Features.Customers.Queries.GetCustomers;
@@ -58,6 +59,29 @@ internal sealed class GetCustomerByIdEndpoint : IEndpoint
     }
 }
 
+internal sealed class GetAllCustomersEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        // Admin — barcha xaridorlar (buyurtmalar soni + qo'shilgan sana bilan).
+        app.MapPost("/api/v1/customers/admin/list", async (
+            GetAllCustomersQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(query, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetAllCustomers")
+        .WithTags("Customers")
+        .RequireAuthorization(policy => policy.RequireRole("Admin", "SuperAdmin"))
+        .Produces<PagedList<AdminCustomerModel>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+    }
+}
+
 internal sealed class GetCustomersEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -74,7 +98,8 @@ internal sealed class GetCustomersEndpoint : IEndpoint
         })
         .WithName("GetCustomers")
         .WithTags("Customers")
-        .RequireAuthorization()
+        // Xaridorlar ro'yxati — faqat admin (enumeratsiyani oldini olish).
+        .RequireAuthorization(policy => policy.RequireRole("Admin", "SuperAdmin"))
         .Produces<PagedList<CustomerModel>>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status403Forbidden);
     }

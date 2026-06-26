@@ -53,6 +53,8 @@ internal sealed class ElasticProductSearchService(
             filters.Add(Term("petSafe", true));
         if (c.FeaturedOnly)
             filters.Add(Term("isFeatured", true));
+        if (c.SoldOnly)
+            filters.Add(Range("soldCount", gte: 1));
         if (c.MinRating is { } minRating)
             filters.Add(Range("averageRating", gte: minRating));
         if (c.MinPrice is not null || c.MaxPrice is not null)
@@ -127,10 +129,11 @@ internal sealed class ElasticProductSearchService(
         ProductSortOption.PriceDesc => [SortBy("minPrice", "desc")],
         ProductSortOption.RatingDesc => [SortBy("averageRating", "desc"), SortBy("reviewCount", "desc")],
         ProductSortOption.Newest => [SortBy("createdAt", "desc")],
-        ProductSortOption.Popular => [SortBy("viewCount", "desc")],
+        // "Ko'p sotilganlar" — sotuv soni bo'yicha, ko'rish soni teng holatda yordamchi.
+        ProductSortOption.Popular => [SortBy("soldCount", "desc"), SortBy("viewCount", "desc")],
         _ => hasText
             ? [SortBy("_score", "desc")]
-            : [SortBy("isFeatured", "desc"), SortBy("viewCount", "desc")]
+            : [SortBy("isFeatured", "desc"), SortBy("soldCount", "desc")]
     };
 
     private static Dictionary<string, object> BuildAggregations() => new()
