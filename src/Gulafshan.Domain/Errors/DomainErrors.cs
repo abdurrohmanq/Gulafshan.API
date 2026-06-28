@@ -19,6 +19,12 @@ public static class DomainErrors
             Error.Unauthorized("Auth.NotAuthenticated", "Bu amal uchun tizimga kirish talab qilinadi.");
     }
 
+    public static class Notification
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Notification.NotFound", "Bildirishnoma topilmadi.");
+    }
+
     public static class Variant
     {
         public static readonly Error NotFound =

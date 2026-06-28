@@ -2,6 +2,7 @@ using Gulafshan.API.Extensions;
 using Gulafshan.Application;
 using Gulafshan.Core.Extensions;
 using Gulafshan.Infrastructure;
+using Gulafshan.Infrastructure.Notifications;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -48,5 +49,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapEndpoints();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

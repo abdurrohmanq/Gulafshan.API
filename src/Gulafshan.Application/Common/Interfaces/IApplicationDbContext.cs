@@ -30,6 +30,7 @@ public interface IApplicationDbContext
     DbSet<Payment> Payments { get; }
     DbSet<Country> Countries { get; }
     DbSet<Region> Regions { get; }
+    DbSet<Notification> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

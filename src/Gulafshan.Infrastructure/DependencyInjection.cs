@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using Gulafshan.Application.Common.Interfaces;
+using Gulafshan.Infrastructure.Notifications;
 using Gulafshan.Infrastructure.Outbox;
 using Gulafshan.Infrastructure.Persistence;
 using Gulafshan.Infrastructure.Persistence.Interceptors;
@@ -9,6 +10,7 @@ using Gulafshan.Infrastructure.Search;
 using Gulafshan.Infrastructure.Settings;
 using Gulafshan.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +29,36 @@ public static class DependencyInjection
             .AddStorage(configuration)
             .AddSearch(configuration)
             .AddGeocoding(configuration)
+            .AddNotifications(configuration)
             .AddJwtAuthentication(configuration);
+
+        return services;
+    }
+
+    private static IServiceCollection AddNotifications(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddSignalR();
+        services.AddMemoryCache(); // admin id'lari keshi (AdminQueryService)
+
+        // Channel — singleton (producer/consumer holatini saqlaydi).
+        services.AddSingleton<ChannelNotificationDispatcher>();
+        services.AddSingleton<INotificationDispatcher>(
+            sp => sp.GetRequiredService<ChannelNotificationDispatcher>());
+        services.AddHostedService<NotificationDispatchWorker>();
+
+        // SignalR ulanishni JWT user id'siga bog'laydi.
+        services.AddSingleton<IUserIdProvider, UserIdProvider>();
+
+        // Notification yaratish — scoped (DbContext ishlatadi).
+        services.AddScoped<INotificationService, NotificationService>();
+
+        // Admin id'lari Identity'dan — base URL = Jwt:Authority (token bergan xizmat).
+        var identityUrl = configuration[$"{JwtSettings.SectionName}:Authority"]
+            ?? throw new InvalidOperationException("Jwt:Authority (Identity URL) sozlanmagan.");
+        services.AddHttpClient<IAdminQueryService, AdminQueryService>(client =>
+            client.BaseAddress = new Uri(identityUrl));
 
         return services;
     }
@@ -152,6 +183,21 @@ public static class DependencyInjection
                 options.Audience = jwtSettings.Audience;
                 options.RequireHttpsMetadata = jwtSettings.RequireHttpsMetadata;
                 options.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
+
+                // SignalR WebSocket header qo'sha olmaydi — token query string'dan olinadi.
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(accessToken) &&
+                            context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
         services.AddAuthorization();
