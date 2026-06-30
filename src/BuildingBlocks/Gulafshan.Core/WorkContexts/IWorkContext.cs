@@ -11,4 +11,7 @@ public interface IWorkContext
     bool IsAuthenticated { get; }
     string UserName { get; }
     Guid RequestId { get; }
+
+    /// <summary>Joriy so'rov tili (uz/ru/en/ka) — localizable nomlar uchun.</summary>
+    string Language { get; }
 }

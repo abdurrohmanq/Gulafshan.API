@@ -14,5 +14,6 @@ internal sealed class WorkContext : IWorkContext
     public bool IsAdmin => _resolver.IsAdmin;
     public bool IsAuthenticated => _resolver.IsAuthenticated;
     public string UserName => _resolver.UserName;
+    public string Language => _resolver.Language;
     public Guid RequestId { get; } = Guid.NewGuid();
 }

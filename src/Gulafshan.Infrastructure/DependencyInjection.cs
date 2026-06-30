@@ -29,6 +29,7 @@ public static class DependencyInjection
             .AddStorage(configuration)
             .AddSearch(configuration)
             .AddGeocoding(configuration)
+            .AddReports()
             .AddNotifications(configuration)
             .AddJwtAuthentication(configuration);
 
@@ -69,6 +70,14 @@ public static class DependencyInjection
     {
         services.Configure<YandexSettings>(configuration.GetSection(YandexSettings.SectionName));
         services.AddHttpClient<IGeocodingService, Geocoding.YandexGeocodingService>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddReports(this IServiceCollection services)
+    {
+        // Reportlar — alohida o'qish-optimal moduli (CQRS handler'lardan tashqarida).
+        services.AddScoped<Application.Reports.Dashboard.IDashboardReport, Reports.DashboardReport>();
 
         return services;
     }

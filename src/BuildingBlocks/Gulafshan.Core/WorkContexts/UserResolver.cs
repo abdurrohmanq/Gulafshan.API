@@ -25,4 +25,7 @@ internal sealed class UserResolver : IUserResolver
     public Guid? SellerId => Principal?.GetSellerId();
     public Guid? StoreId => Principal?.GetStoreId();
     public string[] Roles => Principal?.GetRoles() ?? [];
+
+    public string Language =>
+        AppLanguages.Normalize(_httpContextAccessor.HttpContext?.Request.Headers.AcceptLanguage.ToString());
 }

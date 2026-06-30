@@ -66,6 +66,65 @@ API → Application → Domain ← Infrastructure
 
 ---
 
+## Report Architecture (STRICT)
+
+Reports (dashboards, analytics, aggregated read-models) are **separate from CQRS**. They do NOT
+use MediatR commands/queries or `*QueryHandler`. They are read-optimized, aggregation-heavy, and
+meant to grow — keep them isolated so they never pollute the feature slices.
+
+### Layout
+```
+Application/Reports/{ReportName}/
+  {ReportName}Period.cs          // (optional) period/param enums for the report
+  I{ReportName}.cs               // report contract: Task<{ReportName}Model> GenerateAsync(...)
+  {ReportName}Models.cs          // read-models (sealed record, init-only) — one cohesive file
+Infrastructure/Reports/
+  {ReportName}.cs                // implementation: optimized EF/SQL aggregation
+API/Endpoints/Reports/
+  {ReportName}Endpoint.cs        // GET /api/v1/reports/{name}; injects I{ReportName} directly
+```
+
+### Rules
+- **Contract in Application, implementation in Infrastructure.** Application defines `I{ReportName}`
+  + models; Infrastructure implements with EF aggregation (and raw SQL when it is measurably faster).
+- **No MediatR.** The endpoint injects the report interface directly (it is an Application abstraction,
+  so the layer direction holds). This is the one deliberate exception to "endpoints only call mediator".
+- **Read-only, `AsNoTracking()`, projection-only.** Never load tracked entities; never mutate. Report
+  models are denormalized read-models (`sealed record`, `init`-only), independent from domain entities.
+- **Performance first.** Prefer a single aggregate query per block; compute current + previous period
+  in ONE query with conditional sums (for trends); group/bucket time series in the DB, fill empty
+  buckets in memory. Minimise round-trips.
+- **Authorization at the endpoint** (`RequireRole`), not in the report implementation.
+- **Indexes:** add an index ONLY when it is meaningful and measurably helps a report query. Do not add
+  speculative indexes — index bloat hurts writes. Reuse existing FK/column indexes first.
+- **Extensible:** add new metrics by extending the report model + implementation; never bolt report
+  logic onto feature handlers.
+
+Reference implementation: `Reports/Dashboard` (`IDashboardReport` → `DashboardReport`,
+`GET /api/v1/reports/dashboard?period=`).
+
+---
+
+## Localization (STRICT)
+
+Localizable entities implement `ILocalizableEntity` (Domain.Entities.Commons): `Name` (uz, required),
+`NameRu` (required), `NameEn?`, `NameKa?`. Base class: `LocalizableAuditableEntity`.
+
+- **`GetLocalizedName(this ILocalizableEntity, string? language)`** lives in
+  `Domain/Entities/Commons/LocalizableEntityExtensions.cs` — it picks the name for the language code,
+  falling back to `Name` (uz) when the localized value is empty. It is placed in Domain (next to the
+  interface) because `Gulafshan.Core` must not depend on Domain.
+- **Language source:** the current request language comes from the `Accept-Language` header, normalized
+  by `AppLanguages.Normalize(...)` (Gulafshan.Core) to one of `uz|ru|en|ka` (default `uz`). It is
+  exposed via `IWorkContext.Language`.
+- **Supported codes + default:** `Gulafshan.Core.Constants.AppLanguages`.
+- **Usage:** never read `NameRu`/`NameEn` directly in read-models — fetch the entity (or its name
+  fields) and call `GetLocalizedName(workContext.Language)`. In EF projections, materialize first
+  (small sets) then localize in memory, since `GetLocalizedName` cannot be translated to SQL.
+- Frontend must send `Accept-Language` reflecting the selected UI language.
+
+---
+
 ## Code Style Rules
 
 ### Naming
