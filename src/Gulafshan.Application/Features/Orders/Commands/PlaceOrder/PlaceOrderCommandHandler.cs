@@ -89,6 +89,8 @@ internal sealed class PlaceOrderCommandHandler(
         db.CartItems.RemoveRange(cartItems);
 
         // Order + items + payment + stok rezervi + savatni tozalash — bitta tranzaksiya.
+        // DBS: buyurtma oldindan to'lanadi — seller bildirishnomasi PlaceOrder'da EMAS,
+        // to'lov tasdiqlangaнда (IPaymentConfirmationService.NotifyNewOrderAsync) yuboriladi.
         await db.SaveChangesAsync(cancellationToken);
 
         return order.Id;

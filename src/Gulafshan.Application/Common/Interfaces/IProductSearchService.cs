@@ -11,4 +11,13 @@ public interface IProductSearchService
     Task<ProductSearchResult> SearchAsync(
         ProductSearchCriteria criteria,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Berilgan mahsulotga o'xshash mahsulotlar (Elasticsearch "more_like_this" — nom, tavsif,
+    /// kategoriya matnlari bo'yicha haqiqiy o'xshashlik). Joriy mahsulot natijadan chiqariladi.
+    /// </summary>
+    Task<ProductSearchResult> SearchSimilarAsync(
+        Guid productId,
+        int size,
+        CancellationToken cancellationToken);
 }

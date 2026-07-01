@@ -1,6 +1,7 @@
 using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Categories.Commands.CreateCategory;
 using Gulafshan.Application.Features.Categories.Commands.DeleteCategory;
+using Gulafshan.Application.Features.Categories.Commands.SetCategoryFiscal;
 using Gulafshan.Application.Features.Categories.Commands.UpdateCategory;
 using Gulafshan.Application.Features.Categories.Queries.GetCategories;
 using Gulafshan.Application.Features.Categories.Queries.GetCategoryById;
@@ -163,3 +164,29 @@ internal sealed record UpdateCategoryRequest(
     int SortOrder,
     bool IsActive,
     bool RequiresCareGuide);
+
+/// <summary>PUT /api/v1/categories/{id}/fiscal — fiskal (Payme cheki) ma'lumotlari. Odatda barg kategoriyaga.</summary>
+internal sealed class SetCategoryFiscalEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPut("/api/v1/categories/{id:guid}/fiscal", async (
+            Guid id,
+            SetCategoryFiscalRequest request,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var command = new SetCategoryFiscalCommand(id, request.MxikCode, request.PackageCode, request.VatPercent);
+            var result = await sender.Send(command, ct);
+            return result.IsError ? result.Errors.ToProblemDetails() : Results.NoContent();
+        })
+        .WithName("SetCategoryFiscal")
+        .WithTags("Categories")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed record SetCategoryFiscalRequest(string? MxikCode, string? PackageCode, decimal? VatPercent);

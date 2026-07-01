@@ -35,6 +35,8 @@ public interface IApplicationDbContext
     DbSet<Payout> Payouts { get; }
     DbSet<RefundRequest> RefundRequests { get; }
     DbSet<RefundMedia> RefundMedia { get; }
+    DbSet<Banner> Banners { get; }
+    DbSet<PaymeTransaction> PaymeTransactions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

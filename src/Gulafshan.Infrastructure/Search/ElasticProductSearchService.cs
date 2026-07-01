@@ -33,10 +33,74 @@ internal sealed class ElasticProductSearchService(
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
 
-        return Parse(json.RootElement, criteria);
+        return Parse(json.RootElement);
+    }
+
+    public async Task<ProductSearchResult> SearchSimilarAsync(
+        Guid productId,
+        int size,
+        CancellationToken cancellationToken)
+    {
+        var body = BuildSimilarQuery(productId, size);
+
+        var client = httpClientFactory.CreateClient(ElasticConstants.HttpClientName);
+        var response = await client.PostAsync(
+            $"/{settings.Value.ProductsAlias}/_search",
+            JsonContent.Create(body, options: ElasticJson.Options),
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+
+        return Parse(json.RootElement);
     }
 
     // ─────────────────────────── Query qurish ───────────────────────────
+
+    /// <summary>"more_like_this" — mahsulotning o'zini urug' (seed) qilib, o'xshashlarini topadi.</summary>
+    private Dictionary<string, object?> BuildSimilarQuery(Guid productId, int size)
+    {
+        var id = productId.ToString();
+        return new Dictionary<string, object?>
+        {
+            ["size"] = size,
+            ["query"] = new Dictionary<string, object>
+            {
+                ["bool"] = new Dictionary<string, object>
+                {
+                    ["must"] = new Dictionary<string, object>
+                    {
+                        ["more_like_this"] = new Dictionary<string, object>
+                        {
+                            ["fields"] = new[] { "name", "description", "categoryName", "categoryNames" },
+                            ["like"] = new List<object>
+                            {
+                                new Dictionary<string, object>
+                                {
+                                    ["_index"] = settings.Value.ProductsAlias,
+                                    ["_id"] = id
+                                }
+                            },
+                            ["min_term_freq"] = 1,
+                            ["min_doc_freq"] = 1,
+                            ["max_query_terms"] = 25,
+                            ["minimum_should_match"] = "20%"
+                        }
+                    },
+                    // Urug' mahsulotning o'zini natijadan chiqaramiz.
+                    ["must_not"] = new List<object>
+                    {
+                        new Dictionary<string, object>
+                        {
+                            ["ids"] = new Dictionary<string, object> { ["values"] = new[] { id } }
+                        }
+                    }
+                }
+            }
+        };
+    }
 
     private static Dictionary<string, object?> BuildQuery(ProductSearchCriteria c)
     {
@@ -171,7 +235,7 @@ internal sealed class ElasticProductSearchService(
 
     // ─────────────────────────── Javobni parse qilish ───────────────────────────
 
-    private static ProductSearchResult Parse(JsonElement root, ProductSearchCriteria criteria)
+    private static ProductSearchResult Parse(JsonElement root)
     {
         var items = new List<ProductSearchModel>();
         var total = 0;

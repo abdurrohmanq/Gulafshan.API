@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(assembly);
 
         services.AddScoped<ICustomerContext, CustomerContext>();
+        services.AddScoped<IPaymentConfirmationService, PaymentConfirmationService>();
         services.AddScoped<ICategoryAttributeResolver, CategoryAttributeResolver>();
         services.AddScoped<IProductAttributeValidator, ProductAttributeValidator>();
         services.AddScoped<IProductRatingRecalculator, ProductRatingRecalculator>();

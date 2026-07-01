@@ -76,6 +76,27 @@ public static class DomainErrors
             Error.Forbidden("Refund.Forbidden", "Bu refund so'roviga ruxsat yo'q.");
     }
 
+    public static class Banner
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Banner.NotFound", "Banner topilmadi.");
+
+        public static readonly Error ImageRequired =
+            Error.Validation("Banner.ImageRequired", "Banner uchun avval rasm yuklang.");
+    }
+
+    public static class Payme
+    {
+        public static readonly Error NotConfigured =
+            Error.Failure("Payme.NotConfigured", "Payme sozlamalari to'liq emas.");
+
+        public static readonly Error PaymentNotFound =
+            Error.NotFound("Payme.PaymentNotFound", "Bu buyurtma uchun kutilayotgan Payme to'lovi topilmadi.");
+
+        public static readonly Error OrderNotPayable =
+            Error.Conflict("Payme.OrderNotPayable", "Buyurtma to'lovga yaroqli emas.");
+    }
+
     public static class Variant
     {
         public static readonly Error NotFound =

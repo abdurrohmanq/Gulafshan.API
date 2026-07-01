@@ -3,6 +3,7 @@ using Gulafshan.Application.Common.Interfaces;
 using Gulafshan.Application.Features.Orders.Queries.Models;
 using Gulafshan.Core.WorkContexts;
 using Gulafshan.Domain.Entities;
+using Gulafshan.Domain.Enums;
 using Gulafshan.Domain.Errors;
 using Gulafshan.Paging;
 using MediatR;
@@ -24,9 +25,11 @@ internal sealed class GetStoreOrderItemsQueryHandler(
 
         var storeId = workContext.StoreId.Value;
 
+        // DBS: buyurtma oldindan to'lanadi — sellerga faqat TO'LANGAN buyurtmalar ko'rinadi
+        // (to'lanmagan/"New" buyurtma sellerga bormaydi).
         return await db.OrderItems
             .AsNoTracking()
-            .Where(i => i.StoreId == storeId)
+            .Where(i => i.StoreId == storeId && i.Order.PaymentStatus == PaymentStatus.Paid)
             .OrderByDescending(i => i.Order.PlacedAtUtc)
             .ToPagedListAsync<OrderItem, StoreOrderItemModel>(
                 request,

@@ -35,6 +35,19 @@ namespace Gulafshan.Domain.Entities
         /// </summary>
         public bool RequiresCareGuide { get; private set; }
 
+        // ─── Fiskalizatsiya (soliq/Payme cheki uchun) ───
+        // Bu qiymatlar mahsulotга emas, KATEGORIYAга (eng oxirgi/barg kategoriya) beriladi;
+        // Payme CheckPerformTransaction chekida mahsulotning kategoriyasidan olinadi.
+
+        /// <summary>MXIK (IKPU) — mahsulotning yagona identifikatsion kodi.</summary>
+        public string? MxikCode { get; private set; }
+
+        /// <summary>Payme fiskal package_code (o'lchov birligi/qadoq kodi).</summary>
+        public string? PackageCode { get; private set; }
+
+        /// <summary>QQS foizi (masalan 12 yoki 0). Null = 0.</summary>
+        public decimal? VatPercent { get; private set; }
+
         // ─── Navigatsiya ───
         public IReadOnlyList<Category> Children => _children.AsReadOnly();
         public IReadOnlyList<CategoryAttribute> FilterAttributes
@@ -87,6 +100,14 @@ namespace Gulafshan.Domain.Entities
             SortOrder = sortOrder;
             IsActive = isActive;
             RequiresCareGuide = requiresCareGuide;
+        }
+
+        /// <summary>Fiskal ma'lumotlarni o'rnatadi (odatda eng oxirgi/barg kategoriyaga).</summary>
+        public void SetFiscalInfo(string? mxikCode, string? packageCode, decimal? vatPercent)
+        {
+            MxikCode = mxikCode;
+            PackageCode = packageCode;
+            VatPercent = vatPercent;
         }
     }
 }

@@ -39,6 +39,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Payout> Payouts => Set<Payout>();
     public DbSet<RefundRequest> RefundRequests => Set<RefundRequest>();
     public DbSet<RefundMedia> RefundMedia => Set<RefundMedia>();
+    public DbSet<Banner> Banners => Set<Banner>();
+    public DbSet<PaymeTransaction> PaymeTransactions => Set<PaymeTransaction>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -3,6 +3,7 @@ using Gulafshan.Application.Common.Interfaces;
 using Gulafshan.Application.Features.Orders.Queries.Models;
 using Gulafshan.Core.WorkContexts;
 using Gulafshan.Domain.Entities;
+using Gulafshan.Domain.Enums;
 using Gulafshan.Domain.Errors;
 using Gulafshan.Paging;
 using MediatR;
@@ -36,6 +37,11 @@ internal sealed class GetMyOrdersQueryHandler(
                     Id = o.Id,
                     OrderNumber = o.OrderNumber,
                     Status = o.Status,
+                    // Elementlar holatidan agregat: bekor qilinmaganlar orasidan eng kam ilgarilagan
+                    // (masalan bittasi Delivered, boshqasi Processing bo'lsa — hali Processing). Hammasi bekor bo'lsa — Cancelled.
+                    ItemStatus = o.Items.Any(i => i.Status != OrderItemStatus.Cancelled)
+                        ? o.Items.Where(i => i.Status != OrderItemStatus.Cancelled).Min(i => i.Status)
+                        : OrderItemStatus.Cancelled,
                     PaymentStatus = o.PaymentStatus,
                     Total = o.Total,
                     ItemCount = o.Items.Count,

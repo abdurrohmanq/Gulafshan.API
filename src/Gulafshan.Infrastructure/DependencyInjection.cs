@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using Gulafshan.Application.Common.Interfaces;
+using Gulafshan.Application.Common.Payme;
 using Gulafshan.Infrastructure.Notifications;
 using Gulafshan.Infrastructure.Outbox;
 using Gulafshan.Infrastructure.Persistence;
@@ -32,6 +33,7 @@ public static class DependencyInjection
             .AddReports()
             .AddNotifications(configuration)
             .AddPayments()
+            .AddPayme(configuration)
             .AddJwtAuthentication(configuration);
 
         return services;
@@ -41,6 +43,14 @@ public static class DependencyInjection
     {
         // Hold davri tugagan daromadlarni Available ga o'tkazuvchi fon xizmati.
         services.AddHostedService<BackgroundServices.EarningReleaseWorker>();
+        return services;
+    }
+
+    private static IServiceCollection AddPayme(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<PaymeSettings>(configuration.GetSection(PaymeSettings.SectionName));
+        services.AddScoped<IPaymeCheckoutService, Payme.PaymeCheckoutService>();
+        services.AddScoped<IPaymeMerchantService, Payme.PaymeMerchantService>();
         return services;
     }
 

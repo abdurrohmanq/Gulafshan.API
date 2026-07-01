@@ -7,12 +7,15 @@ using Gulafshan.Domain.Enums;
 using Gulafshan.Domain.Errors;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Gulafshan.Application.Features.Orders.Commands.UpdateOrderItemStatus;
 
 internal sealed class UpdateOrderItemStatusCommandHandler(
     IApplicationDbContext db,
-    IWorkContext workContext)
+    IWorkContext workContext,
+    INotificationService notifications,
+    ILogger<UpdateOrderItemStatusCommandHandler> logger)
     : IRequestHandler<UpdateOrderItemStatusCommand, ErrorOr<Updated>>
 {
     public async Task<ErrorOr<Updated>> Handle(
@@ -34,8 +37,70 @@ internal sealed class UpdateOrderItemStatusCommandHandler(
         await ApplyTransitionAsync(item, request, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
+        await NotifyCustomerAsync(item, request.TargetStatus, cancellationToken);
+
         return Result.Updated;
     }
+
+    /// <summary>Holat o'zgargach mijozga bildirishnoma (jo'natildi/yetkazildi va h.k.). Xatosi asosiy oqimni buzmaydi.</summary>
+    private async Task NotifyCustomerAsync(
+        OrderItem item, OrderItemStatus target, CancellationToken cancellationToken)
+    {
+        var type = MapNotification(target);
+        if (type is null)
+            return;
+
+        try
+        {
+            var recipient = await db.Orders
+                .Where(o => o.Id == item.OrderId)
+                .Select(o => new { o.OrderNumber, o.Customer.UserId })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (recipient is null || recipient.UserId == Guid.Empty)
+                return;
+
+            var (title, message) = BuildText(type.Value, recipient.OrderNumber, item.ProductName);
+
+            await notifications.CreateAsync(
+                recipient.UserId,
+                type.Value,
+                title,
+                message,
+                actionUrl: $"/orders/{item.OrderId}",
+                relatedEntityId: item.OrderId,
+                data: new Dictionary<string, string>
+                {
+                    ["orderNumber"] = recipient.OrderNumber,
+                    ["productName"] = item.ProductName
+                },
+                ct: cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Buyurtma holati bildirishnomasida xato ({OrderItemId})", item.Id);
+        }
+    }
+
+    private static NotificationType? MapNotification(OrderItemStatus status) => status switch
+    {
+        OrderItemStatus.Processing => NotificationType.OrderConfirmed,
+        OrderItemStatus.Shipped => NotificationType.OrderShipped,
+        OrderItemStatus.Delivered => NotificationType.OrderDelivered,
+        OrderItemStatus.Cancelled => NotificationType.OrderCancelled,
+        _ => null
+    };
+
+    // Til-neytral fallback matni — UI joriy tilda `notif.t.{type}` kalitlari bilan qayta render qiladi.
+    private static (string Title, string Message) BuildText(
+        NotificationType type, string orderNumber, string productName) => type switch
+    {
+        NotificationType.OrderConfirmed => ("Buyurtma tayyorlanmoqda", $"#{orderNumber} — \"{productName}\" tayyorlanmoqda"),
+        NotificationType.OrderShipped => ("Buyurtma jo'natildi", $"#{orderNumber} — \"{productName}\" yo'lga chiqdi"),
+        NotificationType.OrderDelivered => ("Buyurtma yetkazildi", $"#{orderNumber} — \"{productName}\" yetkazildi"),
+        NotificationType.OrderCancelled => ("Buyurtma bekor qilindi", $"#{orderNumber} — \"{productName}\" bekor qilindi"),
+        _ => ("Buyurtma holati", $"#{orderNumber}")
+    };
 
     private async Task ApplyTransitionAsync(
         OrderItem item,

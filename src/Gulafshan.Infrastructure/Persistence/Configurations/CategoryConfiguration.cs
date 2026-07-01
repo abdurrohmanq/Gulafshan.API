@@ -17,6 +17,11 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.Property(c => c.Description)
             .HasMaxLength(2000);
 
+        // Fiskalizatsiya (Payme cheki) — barg kategoriyaga beriladi.
+        builder.Property(c => c.MxikCode).HasMaxLength(50);
+        builder.Property(c => c.PackageCode).HasMaxLength(50);
+        builder.Property(c => c.VatPercent).HasPrecision(5, 2);
+
         builder.HasOne(c => c.Parent)
             .WithMany(c => c.Children)
             .HasForeignKey(c => c.ParentId)

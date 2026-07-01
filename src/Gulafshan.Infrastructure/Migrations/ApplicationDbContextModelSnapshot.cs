@@ -99,6 +99,42 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.ToTable("Addresses");
                 });
 
+            modelBuilder.Entity("Gulafshan.Domain.Entities.Banner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("IsActive", "SortOrder");
+
+                    b.ToTable("banners", (string)null);
+                });
+
             modelBuilder.Entity("Gulafshan.Domain.Entities.CareGuide", b =>
                 {
                     b.Property<Guid>("Id")
@@ -193,6 +229,10 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("MxikCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -210,6 +250,10 @@ namespace Gulafshan.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PackageCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
@@ -230,6 +274,10 @@ namespace Gulafshan.Infrastructure.Migrations
 
                     b.Property<Guid>("UpdatedBy")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal?>("VatPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
 
                     b.HasKey("Id");
 
@@ -751,6 +799,62 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.HasIndex("StoreId", "Status");
 
                     b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("Gulafshan.Domain.Entities.PaymeTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CancelTime")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CreateTime")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PaymeTransactionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("PerformTime")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Reason")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Time")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreateTime");
+
+                    b.HasIndex("PaymeTransactionId")
+                        .IsUnique();
+
+                    b.HasIndex("PaymentId", "State");
+
+                    b.ToTable("payme_transactions", (string)null);
                 });
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.Payment", b =>
@@ -1743,6 +1847,17 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.Navigation("City");
                 });
 
+            modelBuilder.Entity("Gulafshan.Domain.Entities.Banner", b =>
+                {
+                    b.HasOne("Gulafshan.Domain.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("Gulafshan.Domain.Entities.CareGuide", b =>
                 {
                     b.HasOne("Gulafshan.Domain.Entities.Product", "Product")
@@ -1873,6 +1988,17 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.Navigation("Store");
 
                     b.Navigation("Variant");
+                });
+
+            modelBuilder.Entity("Gulafshan.Domain.Entities.PaymeTransaction", b =>
+                {
+                    b.HasOne("Gulafshan.Domain.Entities.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.Payment", b =>

@@ -159,6 +159,27 @@ internal sealed class SearchProductsEndpoint : IEndpoint
     }
 }
 
+internal sealed class GetSimilarProductsEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/api/v1/products/{id:guid}/similar", async (
+            Guid id,
+            ISender sender,
+            CancellationToken ct,
+            int size = 6) =>
+        {
+            var result = await sender.Send(new GetSimilarProductsQuery(id, size), ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetSimilarProducts")
+        .WithTags("Products")
+        .Produces<List<ProductSearchModel>>(StatusCodes.Status200OK);
+    }
+}
+
 internal sealed class ReindexProductsEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
