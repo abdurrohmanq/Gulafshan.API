@@ -31,6 +31,10 @@ public interface IApplicationDbContext
     DbSet<Country> Countries { get; }
     DbSet<Region> Regions { get; }
     DbSet<Notification> Notifications { get; }
+    DbSet<SellerEarning> SellerEarnings { get; }
+    DbSet<Payout> Payouts { get; }
+    DbSet<RefundRequest> RefundRequests { get; }
+    DbSet<RefundMedia> RefundMedia { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

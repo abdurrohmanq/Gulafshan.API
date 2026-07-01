@@ -13,11 +13,15 @@ public enum NotificationType
     ApplicationApproved = 12,
     ApplicationRejected = 13,
     NewReview = 14,
+    RefundRequested = 15,
+    PayoutCompleted = 16,
 
     // Customer uchun (20-29)
     OrderConfirmed = 20,
     OrderShipped = 21,
     OrderDelivered = 22,
     OrderCancelled = 23,
-    InquiryAnswered = 24
+    InquiryAnswered = 24,
+    RefundApproved = 25,
+    RefundRejected = 26
 }

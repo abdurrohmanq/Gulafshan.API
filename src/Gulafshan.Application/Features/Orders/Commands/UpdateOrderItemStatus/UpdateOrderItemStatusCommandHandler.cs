@@ -1,6 +1,7 @@
 using ErrorOr;
 using Gulafshan.Application.Common.Interfaces;
 using Gulafshan.Core.WorkContexts;
+using Gulafshan.Domain.Constants;
 using Gulafshan.Domain.Entities;
 using Gulafshan.Domain.Enums;
 using Gulafshan.Domain.Errors;
@@ -55,6 +56,8 @@ internal sealed class UpdateOrderItemStatusCommandHandler(
                 item.MarkDelivered();
                 // Yetkazildi — stokdan ham, rezervdan ham ayiramiz.
                 await AdjustVariantAsync(item, v => v.ConfirmSale(item.Quantity), cancellationToken);
+                // Seller daromadi hold davriga o'tadi (refund oynasi ochiladi).
+                await StartEarningHoldAsync(item.Id, cancellationToken);
                 break;
 
             case OrderItemStatus.Cancelled:
@@ -63,6 +66,14 @@ internal sealed class UpdateOrderItemStatusCommandHandler(
                 await AdjustVariantAsync(item, v => v.ReleaseReservation(item.Quantity), cancellationToken);
                 break;
         }
+    }
+
+    private async Task StartEarningHoldAsync(Guid orderItemId, CancellationToken cancellationToken)
+    {
+        var earning = await db.SellerEarnings
+            .FirstOrDefaultAsync(e => e.OrderItemId == orderItemId, cancellationToken);
+
+        earning?.StartHoldPeriod(PlatformConstants.DefaultHoldPeriodDays);
     }
 
     private async Task AdjustVariantAsync(

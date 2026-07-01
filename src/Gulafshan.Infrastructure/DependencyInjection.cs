@@ -31,8 +31,16 @@ public static class DependencyInjection
             .AddGeocoding(configuration)
             .AddReports()
             .AddNotifications(configuration)
+            .AddPayments()
             .AddJwtAuthentication(configuration);
 
+        return services;
+    }
+
+    private static IServiceCollection AddPayments(this IServiceCollection services)
+    {
+        // Hold davri tugagan daromadlarni Available ga o'tkazuvchi fon xizmati.
+        services.AddHostedService<BackgroundServices.EarningReleaseWorker>();
         return services;
     }
 

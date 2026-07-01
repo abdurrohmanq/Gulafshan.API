@@ -25,6 +25,57 @@ public static class DomainErrors
             Error.NotFound("Notification.NotFound", "Bildirishnoma topilmadi.");
     }
 
+    public static class Earning
+    {
+        public static readonly Error NotHeld =
+            Error.Validation("Earning.NotHeld", "Daromad hold holatida emas.");
+
+        public static readonly Error HoldNotExpired =
+            Error.Validation("Earning.HoldNotExpired", "Hold davri hali tugamagan.");
+
+        public static readonly Error CannotReverse =
+            Error.Validation("Earning.CannotReverse", "Daromadni qaytarib bo'lmaydi (hold oynasi yopiq).");
+    }
+
+    public static class Payout
+    {
+        public static readonly Error NotFound =
+            Error.NotFound("Payout.NotFound", "Payout topilmadi.");
+
+        public static readonly Error NoAvailableEarnings =
+            Error.Validation("Payout.NoAvailableEarnings", "Sotuvchida to'lanadigan (available) daromad yo'q.");
+
+        public static readonly Error AlreadyProcessed =
+            Error.Conflict("Payout.AlreadyProcessed", "Payout allaqachon ko'rib chiqilgan.");
+
+        public static readonly Error NoBankCard =
+            Error.Validation("Payout.NoBankCard", "Sotuvchining bank kartasi kiritilmagan.");
+    }
+
+    public static class Refund
+    {
+        public static readonly Error OrderItemNotFound =
+            Error.NotFound("Refund.OrderItemNotFound", "Buyurtma elementi topilmadi.");
+
+        public static readonly Error NotFound =
+            Error.NotFound("Refund.NotFound", "Refund so'rovi topilmadi.");
+
+        public static readonly Error WindowClosed =
+            Error.Validation("Refund.WindowClosed", "Refund oynasi yopiq (yetkazilmagan yoki muddat o'tgan).");
+
+        public static readonly Error AlreadyRequested =
+            Error.Conflict("Refund.AlreadyRequested", "Bu mahsulot uchun refund so'rovi allaqachon mavjud.");
+
+        public static readonly Error MediaRequired =
+            Error.Validation("Refund.MediaRequired", "Isbot uchun kamida bitta rasm kerak.");
+
+        public static readonly Error AlreadyReviewed =
+            Error.Conflict("Refund.AlreadyReviewed", "Refund so'rovi allaqachon ko'rib chiqilgan.");
+
+        public static readonly Error Forbidden =
+            Error.Forbidden("Refund.Forbidden", "Bu refund so'roviga ruxsat yo'q.");
+    }
+
     public static class Variant
     {
         public static readonly Error NotFound =

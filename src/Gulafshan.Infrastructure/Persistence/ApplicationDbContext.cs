@@ -35,6 +35,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<SellerEarning> SellerEarnings => Set<SellerEarning>();
+    public DbSet<Payout> Payouts => Set<Payout>();
+    public DbSet<RefundRequest> RefundRequests => Set<RefundRequest>();
+    public DbSet<RefundMedia> RefundMedia => Set<RefundMedia>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
