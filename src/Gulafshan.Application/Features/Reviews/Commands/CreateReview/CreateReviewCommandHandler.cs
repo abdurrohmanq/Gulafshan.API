@@ -10,7 +10,8 @@ namespace Gulafshan.Application.Features.Reviews.Commands.CreateReview;
 
 internal sealed class CreateReviewCommandHandler(
     IApplicationDbContext db,
-    ICustomerContext customerContext)
+    ICustomerContext customerContext,
+    IProductRatingRecalculator ratingRecalculator)
     : IRequestHandler<CreateReviewCommand, ErrorOr<Guid>>
 {
     public async Task<ErrorOr<Guid>> Handle(
@@ -57,7 +58,11 @@ internal sealed class CreateReviewCommandHandler(
         db.Reviews.Add(review);
         await db.SaveChangesAsync(cancellationToken);
 
-        // Status Pending — moderatsiyadan keyin reytingga qo'shiladi.
+        // Post-moderatsiya: sharh darhol ko'rinadi, shuning uchun reyting ham darhol yangilanadi.
+        // Recalculator DB'dan o'qigani uchun sharh avval saqlanadi.
+        await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+
         return review.Id;
     }
 }

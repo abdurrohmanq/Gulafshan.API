@@ -6,6 +6,7 @@ using Gulafshan.Application.Features.Reviews.Commands.RejectReview;
 using Gulafshan.Application.Features.Reviews.Commands.UpdateReview;
 using Gulafshan.Application.Features.Reviews.Queries.GetMyReviews;
 using Gulafshan.Application.Features.Reviews.Queries.GetProductReviews;
+using Gulafshan.Application.Features.Reviews.Queries.GetReviews;
 using Gulafshan.Application.Features.Reviews.Queries.Models;
 using Gulafshan.Paging;
 using MediatR;
@@ -31,6 +32,29 @@ internal sealed class GetProductReviewsEndpoint : IEndpoint
         .WithName("GetProductReviews")
         .WithTags("Reviews")
         .Produces<PagedList<ReviewModel>>(StatusCodes.Status200OK);
+    }
+}
+
+internal sealed class GetReviewsEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        // Admin — barcha sharhlar moderatsiya uchun (ixtiyoriy status filtri).
+        app.MapPost("/api/v1/reviews/admin/list", async (
+            GetReviewsQuery query,
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(query, ct);
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetReviewsForAdmin")
+        .WithTags("Reviews")
+        .RequireAuthorization()
+        .Produces<PagedList<ReviewModel>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
 

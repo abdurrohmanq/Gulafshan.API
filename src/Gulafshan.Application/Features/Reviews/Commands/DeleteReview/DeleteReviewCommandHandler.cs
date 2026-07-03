@@ -36,11 +36,14 @@ internal sealed class DeleteReviewCommandHandler(
 
         // Soft-delete (tracked) — global filter chiqaradi.
         review.IsDeleted = true;
-
-        if (wasApproved)
-            await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
-
         await db.SaveChangesAsync(cancellationToken);
+
+        // Ko'rinadigan sharh o'chirildi — reytingdan chiqariladi (o'chirish saqlangach hisoblanadi).
+        if (wasApproved)
+        {
+            await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+        }
 
         return Result.Deleted;
     }

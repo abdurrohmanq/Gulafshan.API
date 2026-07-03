@@ -21,4 +21,7 @@ public sealed record OrderItemModel
 
     public OrderItemStatus Status { get; init; }
     public string? TrackingNumber { get; init; }
+
+    /// <summary>Mijoz bu element uchun sharh yozganmi (tugmani yashirish uchun).</summary>
+    public bool HasReview { get; init; }
 }

@@ -61,7 +61,8 @@ internal sealed class GetOrderByIdQueryHandler(
                             Quantity = i.Quantity,
                             TotalPrice = i.TotalPrice,
                             Status = i.Status,
-                            TrackingNumber = i.TrackingNumber
+                            TrackingNumber = i.TrackingNumber,
+                            HasReview = db.Reviews.Any(r => r.OrderItemId == i.Id)
                         })
                         .ToList()
                 }

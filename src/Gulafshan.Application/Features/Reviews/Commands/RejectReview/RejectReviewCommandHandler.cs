@@ -29,12 +29,14 @@ internal sealed class RejectReviewCommandHandler(
 
         var wasApproved = review.Status == ReviewStatus.Approved;
         review.Reject();
-
-        // Tasdiqlangandan rad etilgan bo'lsa reytingdan chiqariladi.
-        if (wasApproved)
-            await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
-
         await db.SaveChangesAsync(cancellationToken);
+
+        // Ko'rinadigan sharh yashirildi — reytingdan chiqariladi (o'zgarish saqlangach hisoblanadi).
+        if (wasApproved)
+        {
+            await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+        }
 
         return Result.Updated;
     }

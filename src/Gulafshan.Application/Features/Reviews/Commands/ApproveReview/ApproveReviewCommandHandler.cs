@@ -27,6 +27,9 @@ internal sealed class ApproveReviewCommandHandler(
             return DomainErrors.Review.NotFound;
 
         review.Approve();
+        await db.SaveChangesAsync(cancellationToken);
+
+        // Reyting DB'dagi holatdan hisoblanadi — o'zgarish avval saqlanadi.
         await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 

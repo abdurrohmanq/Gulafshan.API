@@ -56,7 +56,8 @@ namespace Gulafshan.Domain.Entities
                 Rating = rating,
                 Comment = comment,
                 IsVerifiedPurchase = true,
-                Status = ReviewStatus.Pending
+                // Post-moderatsiya: sharh darhol ko'rinadi, admin keyin yashira oladi.
+                Status = ReviewStatus.Approved
             };
         }
 
@@ -67,11 +68,14 @@ namespace Gulafshan.Domain.Entities
 
             Rating = rating;
             Comment = comment;
-            // Tahrirlangan sharh qayta moderatsiyaga tushadi.
-            Status = ReviewStatus.Pending;
+            // Post-moderatsiya: holat o'zgarmaydi — admin yashirgan sharh tahrirdan keyin ham yashirin qoladi
+            // (aks holda mijoz tahrir orqali moderatsiyani chetlab o'tishi mumkin edi).
         }
 
+        /// <summary>Admin sharhni qayta ko'rsatadi (yashirilgandan).</summary>
         public void Approve() => Status = ReviewStatus.Approved;
+
+        /// <summary>Admin nomaqbul sharhni yashiradi.</summary>
         public void Reject() => Status = ReviewStatus.NotApproved;
     }
 }

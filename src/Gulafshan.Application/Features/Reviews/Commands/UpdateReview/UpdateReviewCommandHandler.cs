@@ -30,15 +30,18 @@ internal sealed class UpdateReviewCommandHandler(
         if (review.CustomerId != customerId.Value)
             return DomainErrors.Review.Forbidden;
 
-        var wasApproved = review.Status == ReviewStatus.Approved;
+        // Post-moderatsiya: tahrir holatni o'zgartirmaydi (ko'rinadigan ko'rinaveradi, yashirin yashirin qoladi).
+        var isVisible = review.Status == ReviewStatus.Approved;
 
-        // Tahrir sharhni Pending'ga qaytaradi — agar tasdiqlangan bo'lsa, reytingdan chiqadi.
         review.Update(request.Rating, request.Comment);
-
-        if (wasApproved)
-            await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
-
         await db.SaveChangesAsync(cancellationToken);
+
+        // Ko'rinadigan sharhning reytingi o'zgargan bo'lishi mumkin — qayta hisoblanadi.
+        if (isVisible)
+        {
+            await ratingRecalculator.RecalculateAsync(review.ProductId, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+        }
 
         return Result.Updated;
     }
