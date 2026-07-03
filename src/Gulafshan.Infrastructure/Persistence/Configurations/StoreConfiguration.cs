@@ -29,6 +29,9 @@ internal sealed class StoreConfiguration : IEntityTypeConfiguration<Store>
         builder.Property(s => s.Email)
             .HasMaxLength(256);
 
+        builder.Property(s => s.CoverImageUrl)
+            .HasMaxLength(500);
+
         builder.HasOne(s => s.Address)
             .WithMany()
             .HasForeignKey(s => s.AddressId)

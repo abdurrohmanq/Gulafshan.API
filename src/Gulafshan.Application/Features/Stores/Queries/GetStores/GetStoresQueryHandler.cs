@@ -31,6 +31,7 @@ internal sealed class GetStoresQueryHandler(IApplicationDbContext db)
                     IsActive = s.IsActive,
                     LogoUrl = s.Logo != null ? s.Logo.MediumUrl : null,
                     LogoThumbnailUrl = s.Logo != null ? s.Logo.ThumbnailUrl : null,
+                    CoverImageUrl = s.CoverImageUrl,
                     AddressId = s.AddressId,
                     CityName = s.Address.City.Name,
                     District = s.Address.District,

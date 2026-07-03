@@ -38,6 +38,9 @@ namespace Gulafshan.Domain.Entities
         public ICollection<Seller> Sellers { get; private set; } = [];
         public StoreLogo? Logo { get; private set; }
 
+        /// <summary>Do'kon sahifasi orqa fon (cover/banner) rasmi — to'liq public URL. Sotuvchi o'rnatadi.</summary>
+        public string? CoverImageUrl { get; private set; }
+
         public static Store Create(
             string name,
             string description,
@@ -78,5 +81,8 @@ namespace Gulafshan.Domain.Entities
         }
 
         public void SetAddress(Guid addressId) => AddressId = addressId;
+
+        public void SetCoverImage(string url) => CoverImageUrl = url;
+        public void ClearCoverImage() => CoverImageUrl = null;
     }
 }
