@@ -1,20 +1,23 @@
 namespace Gulafshan.Domain.Entities;
 
+/// <summary>
+/// Sevimlilar (wishlist) — foydalanuvchi (UserId) bilan bog'langan, Customer bilan emas.
+/// Sabab: Customer faqat birinchi buyurtmadan oldin yaratiladi, wishlist esa undan oldin ham kerak.
+/// </summary>
 public sealed class Wishlist
 {
-    public Guid CustomerId { get; private set; }
+    public Guid UserId { get; private set; }
     public Guid ProductId { get; private set; }
     public DateTime AddedAtUtc { get; private set; }
 
-    public Customer Customer { get; private set; } = null!;
     public Product Product { get; private set; } = null!;
 
     private Wishlist() { }
 
-    public static Wishlist Create(Guid customerId, Guid productId)
+    public static Wishlist Create(Guid userId, Guid productId)
         => new()
         {
-            CustomerId = customerId,
+            UserId = userId,
             ProductId = productId,
             AddedAtUtc = DateTime.UtcNow
         };

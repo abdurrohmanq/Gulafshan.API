@@ -48,9 +48,19 @@ public static class DependencyInjection
 
     private static IServiceCollection AddPayme(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<PaymeSettings>(configuration.GetSection(PaymeSettings.SectionName));
+        var section = configuration.GetSection(PaymeSettings.SectionName);
+        services.Configure<PaymeSettings>(section);
         services.AddScoped<IPaymeCheckoutService, Payme.PaymeCheckoutService>();
         services.AddScoped<IPaymeMerchantService, Payme.PaymeMerchantService>();
+        services.AddScoped<IPaymeReceiptsService, Payme.PaymeReceiptsService>();
+
+        // Refund provayderi: Payme kassa kaliti sozlangan bo'lsa — haqiqiy receipts.cancel;
+        // aks holda simulyatsiya (Development'da success, Production'da xato — soxta refund yo'q).
+        if (!string.IsNullOrWhiteSpace(section["CashboxKey"]))
+            services.AddScoped<IPaymentProvider, Payments.PaymeRefundProvider>();
+        else
+            services.AddScoped<IPaymentProvider, Payments.SimulatedPaymentProvider>();
+
         return services;
     }
 
@@ -123,6 +133,7 @@ public static class DependencyInjection
         services.AddScoped<DataSeeder>();
         services.AddScoped<CategorySeeder>();
         services.AddScoped<CategoryAttributeSeeder>();
+        services.AddScoped<CategoryFiscalBackfill>();
         services.AddHostedService<DatabaseInitializer>();
 
         return services;

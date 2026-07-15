@@ -896,6 +896,10 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("PaymeReceiptId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -1784,7 +1788,7 @@ namespace Gulafshan.Infrastructure.Migrations
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.Wishlist", b =>
                 {
-                    b.Property<Guid>("CustomerId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ProductId")
@@ -1793,13 +1797,13 @@ namespace Gulafshan.Infrastructure.Migrations
                     b.Property<DateTime>("AddedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("CustomerId", "ProductId");
+                    b.HasKey("UserId", "ProductId");
 
                     b.HasIndex("AddedAtUtc");
 
-                    b.HasIndex("CustomerId");
-
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Wishlists");
                 });
@@ -2255,19 +2259,11 @@ namespace Gulafshan.Infrastructure.Migrations
 
             modelBuilder.Entity("Gulafshan.Domain.Entities.Wishlist", b =>
                 {
-                    b.HasOne("Gulafshan.Domain.Entities.Customer", "Customer")
-                        .WithMany()
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Gulafshan.Domain.Entities.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Customer");
 
                     b.Navigation("Product");
                 });

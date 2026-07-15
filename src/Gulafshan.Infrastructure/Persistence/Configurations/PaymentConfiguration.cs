@@ -13,6 +13,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(p => p.Amount).HasPrecision(18, 2);
 
         builder.Property(p => p.ExternalTransactionId).HasMaxLength(200);
+        builder.Property(p => p.PaymeReceiptId).HasMaxLength(100);
         builder.Property(p => p.FailureReason).HasMaxLength(1000);
 
         builder.HasOne(p => p.Order)

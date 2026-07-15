@@ -12,6 +12,7 @@ namespace Gulafshan.Infrastructure.Payme;
 
 internal sealed class PaymeCheckoutService(
     IApplicationDbContext db,
+    IPaymeReceiptsService receipts,
     IOptions<PaymeSettings> options)
     : IPaymeCheckoutService
 {
@@ -24,30 +25,42 @@ internal sealed class PaymeCheckoutService(
             return DomainErrors.Payme.NotConfigured;
 
         var payment = await db.Payments
+            .Include(p => p.Order)
             .Where(p => p.OrderId == orderId
                      && p.Method == PaymentMethod.Payme
                      && p.Type == PaymentType.Payment
                      && p.Status == PaymentStatus.Pending)
-            .Select(p => new { p.Id, p.Amount, OrderStatus = p.Order.Status })
             .OrderByDescending(p => p.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
         if (payment is null)
             return DomainErrors.Payme.PaymentNotFound;
 
-        if (payment.OrderStatus is OrderStatus.Delivered or OrderStatus.Cancelled)
+        if (payment.Order.Status is OrderStatus.Delivered or OrderStatus.Cancelled)
             return DomainErrors.Payme.OrderNotPayable;
 
         var amountTiyin = PaymeAmount.ToTiyin(payment.Amount);
+        var baseUrl = (_settings.CheckoutBaseUrl ?? "https://checkout.test.paycom.uz").TrimEnd('/');
+
+        // Kassa (Receipts) API sozlangan bo'lsa — chek yaratamiz. Chek id refundда (receipts.cancel) kerak.
+        if (receipts.IsConfigured)
+        {
+            var receipt = await receipts.CreateReceiptAsync(payment.Id, amountTiyin, cancellationToken);
+            if (receipt.IsError)
+                return receipt.Errors;
+
+            payment.AttachPaymeReceipt(receipt.Value);
+            await db.SaveChangesAsync(cancellationToken);
+
+            // Yaratilgan chekni to'lash sahifasi (hosted): {CheckoutBaseUrl}/{receiptId}.
+            return $"{baseUrl}/{receipt.Value}";
+        }
+
+        // Kassa sozlanmagan — eski base64 checkout havolasi (dev/joriy). Bunda refund receipts.cancel qila olmaydi.
         var lang = string.IsNullOrWhiteSpace(language) ? "ru" : language;
-
-        // To'lovdan keyin mijoz shu buyurtma sahifasiga qaytadi (holat server-callback bilan yangilanadi).
         var returnUrl = $"{_settings.ReturnUrl.TrimEnd('/')}/{orderId}";
-
-        // Payme checkout parametrlari: m=kassa;ac.payment_id=to'lov;a=summa(tiyin);c=qaytish;l=til
         var parameters = $"m={_settings.MerchantId};ac.payment_id={payment.Id};a={amountTiyin};c={returnUrl};l={lang}";
         var base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(parameters));
-        var baseUrl = (_settings.CheckoutBaseUrl ?? "https://checkout.test.paycom.uz").TrimEnd('/');
 
         return $"{baseUrl}/{Uri.EscapeDataString(base64)}";
     }

@@ -8,19 +8,15 @@ internal sealed class WishlistConfiguration : IEntityTypeConfiguration<Wishlist>
 {
     public void Configure(EntityTypeBuilder<Wishlist> builder)
     {
-        builder.HasKey(w => new { w.CustomerId, w.ProductId });
+        builder.HasKey(w => new { w.UserId, w.ProductId });
 
-        builder.HasOne(w => w.Customer)
-            .WithMany()
-            .HasForeignKey(w => w.CustomerId)
-            .OnDelete(DeleteBehavior.Cascade);
-
+        // UserId — Identity foydalanuvchisi (boshqa servis), shuning uchun FK yo'q.
         builder.HasOne(w => w.Product)
             .WithMany()
             .HasForeignKey(w => w.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(w => w.CustomerId);
+        builder.HasIndex(w => w.UserId);
         builder.HasIndex(w => w.AddedAtUtc);
     }
 }

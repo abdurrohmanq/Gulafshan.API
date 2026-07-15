@@ -124,6 +124,16 @@ internal sealed class ElasticProductSearchService(
         if (c.MinPrice is not null || c.MaxPrice is not null)
             filters.Add(Range("minPrice", gte: c.MinPrice, lte: c.MaxPrice));
 
+        // Faqat berilgan Id'lar bilan cheklash (sevimlilar sahifasi).
+        if (c.Ids.Count > 0)
+            filters.Add(new Dictionary<string, object>
+            {
+                ["ids"] = new Dictionary<string, object>
+                {
+                    ["values"] = c.Ids.Select(id => id.ToString()).ToArray()
+                }
+            });
+
         // Dinamik atribut filtrlari (nested): turli slug AND, qiymatlar OR.
         foreach (var (slug, values) in c.Attributes)
         {

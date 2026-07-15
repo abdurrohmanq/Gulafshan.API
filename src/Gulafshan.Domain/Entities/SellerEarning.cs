@@ -66,10 +66,13 @@ public sealed class SellerEarning : Entity
         return Result.Success;
     }
 
-    /// <summary>Refund — faqat Held holatda (clawback yo'q, balans manfiy bo'lmaydi).</summary>
+    /// <summary>
+    /// Refund/cancel — Pending (yetkazishdan oldin bekor) yoki Held (refund oynasi) holatidan.
+    /// Available/PaidOut'da clawback yo'q (admin qo'lda hal qiladi).
+    /// </summary>
     public ErrorOr<Success> Reverse()
     {
-        if (Status != EarningStatus.Held)
+        if (Status is not (EarningStatus.Pending or EarningStatus.Held))
             return DomainErrors.Earning.CannotReverse;
         Status = EarningStatus.Reversed;
         return Result.Success;

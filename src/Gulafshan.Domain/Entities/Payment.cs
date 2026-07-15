@@ -36,6 +36,12 @@ namespace Gulafshan.Domain.Entities
         /// </summary>
         public string? ExternalTransactionId { get; private set; }
 
+        /// <summary>
+        /// Payme Kassa (Receipts) API'dagi chek (receipt) identifikatori — <c>receipts.create</c>
+        /// natijasi. Refundда <c>receipts.cancel</c> aynan shu id bilan chaqiriladi.
+        /// </summary>
+        public string? PaymeReceiptId { get; private set; }
+
         // Status
         public PaymentStatus Status { get; private set; }
         public string? FailureReason { get; private set; }
@@ -80,6 +86,12 @@ namespace Gulafshan.Domain.Entities
                 ExternalTransactionId = externalTransactionId,
                 CreatedAtUtc = DateTime.UtcNow
             };
+        }
+
+        /// <summary>Payme chek (receipt) yaratilgach uning id'sini biriktiradi (checkout paytida).</summary>
+        public void AttachPaymeReceipt(string receiptId)
+        {
+            PaymeReceiptId = receiptId;
         }
 
         // To'lov muvaffaqiyatli

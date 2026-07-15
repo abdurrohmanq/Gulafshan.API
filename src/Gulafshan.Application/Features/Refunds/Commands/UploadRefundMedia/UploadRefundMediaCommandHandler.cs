@@ -1,4 +1,5 @@
 using ErrorOr;
+using Gulafshan.Application.Common.Constants;
 using Gulafshan.Application.Common.Interfaces;
 using Gulafshan.Domain.Enums;
 using Gulafshan.Domain.Errors;
@@ -33,6 +34,12 @@ internal sealed class UploadRefundMediaCommandHandler(
 
         if (refund.Status != RefundStatus.Pending)
             return DomainErrors.Refund.AlreadyReviewed;
+
+        // Faqat qo'llab-quvvatlanadigan rasm formatlari (aks holda SkiaSharp o'qiy olmay 500 beradi — masalan HEIC).
+        if (!MediaLimits.IsImage(request.ContentType))
+            return DomainErrors.Media.UnsupportedType;
+        if (request.FileSize > MediaLimits.MaxImageSizeBytes)
+            return DomainErrors.Media.FileTooLarge;
 
         var uploaded = await storage.UploadImageAsync(
             request.FileStream, request.FileName, "refunds", cancellationToken);

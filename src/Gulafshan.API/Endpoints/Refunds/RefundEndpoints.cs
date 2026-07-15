@@ -1,5 +1,6 @@
 using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Refunds.Commands.ApproveRefund;
+using Gulafshan.Application.Features.Refunds.Commands.ConfirmRefundReceived;
 using Gulafshan.Application.Features.Refunds.Commands.CreateRefundRequest;
 using Gulafshan.Application.Features.Refunds.Commands.RejectRefund;
 using Gulafshan.Application.Features.Refunds.Commands.UploadRefundMedia;
@@ -96,6 +97,26 @@ internal sealed class ApproveRefundEndpoint : IEndpoint
         .WithName("ApproveRefund").WithTags("Refunds")
         .RequireAuthorization()
         .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}
+
+internal sealed class ConfirmRefundReceivedEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        // Seller/admin qaytarilgan mahsulotni qabul qildi → pul mijozga qaytariladi (reverse).
+        app.MapPut("/api/v1/refunds/{id:guid}/received", async (
+            Guid id, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(new ConfirmRefundReceivedCommand(id), ct);
+            return result.IsError ? result.Errors.ToProblemDetails() : Results.NoContent();
+        })
+        .WithName("ConfirmRefundReceived").WithTags("Refunds")
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound);
     }

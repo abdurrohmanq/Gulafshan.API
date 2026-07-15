@@ -1,9 +1,33 @@
 using Gulafshan.API.Extensions;
 using Gulafshan.Application.Features.Wishlists.Commands.AddToWishlist;
 using Gulafshan.Application.Features.Wishlists.Commands.RemoveFromWishlist;
+using Gulafshan.Application.Features.Wishlists.Queries.GetMyWishlist;
 using MediatR;
 
 namespace Gulafshan.API.Endpoints.Wishlists;
+
+internal sealed class GetMyWishlistEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        // Joriy mijozning sevimlilaridagi mahsulot Id'lari (yurakcha holati + favorites sahifasi).
+        app.MapGet("/api/v1/wishlists", async (
+            ISender sender,
+            CancellationToken ct) =>
+        {
+            var result = await sender.Send(new GetMyWishlistQuery(), ct);
+
+            return result.IsError
+                ? result.Errors.ToProblemDetails()
+                : Results.Ok(result.Value);
+        })
+        .WithName("GetMyWishlist")
+        .WithTags("Wishlist")
+        .RequireAuthorization()
+        .Produces<IReadOnlyList<Guid>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+    }
+}
 
 internal sealed class AddToWishlistEndpoint : IEndpoint
 {

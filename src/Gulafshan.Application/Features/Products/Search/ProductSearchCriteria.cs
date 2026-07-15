@@ -43,6 +43,11 @@ public sealed record ProductSearchCriteria
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Attributes { get; init; }
         = new Dictionary<string, IReadOnlyList<string>>();
 
+    /// <summary>
+    /// Faqat shu mahsulot Id'lari bilan cheklash (sevimlilar sahifasi kabi). Bo'sh bo'lsa — filtrsiz.
+    /// </summary>
+    public IReadOnlyList<Guid> Ids { get; init; } = [];
+
     public ProductSortOption Sort { get; init; } = ProductSortOption.Relevance;
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 24;

@@ -27,6 +27,7 @@ internal sealed class SearchProductsQueryHandler(IProductSearchService searchSer
             FeaturedOnly = request.FeaturedOnly,
             SoldOnly = request.SoldOnly,
             Attributes = request.Attributes,
+            Ids = request.Ids,
             Sort = request.Sort,
             Page = request.Page < 1 ? 1 : request.Page,
             PageSize = request.PageSize is < 1 or > 100 ? 24 : request.PageSize

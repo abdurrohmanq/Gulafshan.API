@@ -7,6 +7,7 @@ namespace Gulafshan.Infrastructure.Persistence.Seeders;
 
 internal sealed class DatabaseInitializer(
     IServiceProvider services,
+    IHostEnvironment environment,
     ILogger<DatabaseInitializer> logger) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -32,6 +33,14 @@ internal sealed class DatabaseInitializer(
         await seeder.SeedAsync(cancellationToken);
         await categorySeeder.SeedAsync(cancellationToken);
         await categoryAttributeSeeder.SeedAsync(cancellationToken);
+
+        // DEV-only: allaqachon seed qilingan kategoriyalarga fiskal MXIK'ni to'ldiradi.
+        // Prod'da shart emas — u yerda baza yangi seed bilan to'g'ri qiymatlarni oladi.
+        if (environment.IsDevelopment())
+        {
+            var fiscalBackfill = scope.ServiceProvider.GetRequiredService<CategoryFiscalBackfill>();
+            await fiscalBackfill.RunAsync(cancellationToken);
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

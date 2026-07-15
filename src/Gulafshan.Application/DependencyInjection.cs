@@ -22,6 +22,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICustomerContext, CustomerContext>();
         services.AddScoped<IPaymentConfirmationService, PaymentConfirmationService>();
+        services.AddScoped<IPaymentRefundService, PaymentRefundService>();
         services.AddScoped<ICategoryAttributeResolver, CategoryAttributeResolver>();
         services.AddScoped<IProductAttributeValidator, ProductAttributeValidator>();
         services.AddScoped<IProductRatingRecalculator, ProductRatingRecalculator>();

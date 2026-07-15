@@ -74,6 +74,9 @@ public static class DomainErrors
 
         public static readonly Error Forbidden =
             Error.Forbidden("Refund.Forbidden", "Bu refund so'roviga ruxsat yo'q.");
+
+        public static readonly Error NotApproved =
+            Error.Validation("Refund.NotApproved", "Refund tasdiqlanmagan — avval so'rovni tasdiqlang.");
     }
 
     public static class Banner
@@ -278,6 +281,12 @@ public static class DomainErrors
 
         public static readonly Error AlreadyProcessed =
             Error.Validation("Payment.AlreadyProcessed", "Bu to'lov allaqachon qayta ishlangan.");
+
+        public static readonly Error ProviderNotConfigured =
+            Error.Failure("Payment.ProviderNotConfigured", "To'lov shlyuzi (refund) hali sozlanmagan.");
+
+        public static readonly Error ProviderError =
+            Error.Failure("Payment.ProviderError", "To'lov shlyuzida xatolik (refund bajarilmadi).");
     }
 
     public static class OrderItem

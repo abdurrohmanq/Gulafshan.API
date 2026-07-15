@@ -17,13 +17,13 @@ internal sealed class AddToWishlistCommandHandler(
         AddToWishlistCommand request,
         CancellationToken cancellationToken)
     {
-        if (workContext.CustomerId is null)
-            return Error.Forbidden("Auth.CustomerRequired", "Bu amal uchun customer huquqi talab qilinadi.");
+        if (!workContext.IsAuthenticated)
+            return Error.Forbidden("Auth.Required", "Bu amal uchun tizimga kirish talab qilinadi.");
 
-        var customerId = workContext.CustomerId.Value;
+        var userId = workContext.UserId;
 
         var alreadyExists = await db.Wishlists
-            .AnyAsync(w => w.CustomerId == customerId && w.ProductId == request.ProductId, cancellationToken);
+            .AnyAsync(w => w.UserId == userId && w.ProductId == request.ProductId, cancellationToken);
 
         if (alreadyExists)
             return DomainErrors.Wishlist.AlreadyExists;
@@ -34,7 +34,7 @@ internal sealed class AddToWishlistCommandHandler(
         if (!productExists)
             return DomainErrors.Product.NotFound;
 
-        var wishlist = Wishlist.Create(customerId, request.ProductId);
+        var wishlist = Wishlist.Create(userId, request.ProductId);
         db.Wishlists.Add(wishlist);
         await db.SaveChangesAsync(cancellationToken);
 

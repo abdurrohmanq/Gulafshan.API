@@ -36,6 +36,11 @@ internal sealed class CategorySeeder(ApplicationDbContext db, ILogger<CategorySe
         var category = Category.Create(
             node.Uz, node.Ru, node.En, nameKa: null,
             Slugify(node.En), description: null, parentId, sortOrder, requiresCareGuide);
+
+        // Soliq MXIK fiskal ma'lumotlari: nomi tasnif ro'yxatiga tushsa — o'z kodi, aks holda default.
+        var (mxikCode, packageCode, vatPercent) = CategoryFiscalData.Resolve(node.Uz);
+        category.SetFiscalInfo(mxikCode, packageCode, vatPercent);
+
         db.Categories.Add(category);
 
         if (node.Children is null) return;
