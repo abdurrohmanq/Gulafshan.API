@@ -18,19 +18,20 @@ services:
       start_period: 10s
 
   minio:
-    image: quay.io/minio/minio:latest
+    # MinIO forki (rasmiy MinIO image'lari endi tarqatilmaydi). Prod bilan bir xil teg.
+    image: pgsty/silo:RELEASE.2026-08-06T00-00-00Z
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: gulafshan
-      MINIO_ROOT_PASSWORD: gulafshan_secret_key_minimum_8_chars
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: abde1234
     volumes:
       - minio_data:/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5
