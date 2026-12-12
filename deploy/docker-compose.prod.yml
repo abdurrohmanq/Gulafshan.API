@@ -15,7 +15,8 @@ x-logging: &logging
 
 services:
   postgres:
-    image: postgres:16-alpine
+    # API migratsiyalari PostGIS kengaytmasini talab qiladi
+    image: postgis/postgis:16-3.5-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -39,6 +40,8 @@ services:
       xpack.security.http.ssl.enabled: "false"
       ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
       ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+      # ML modulini ishlatmaymiz; u SSE4.2 talab qiladi, VPS CPU'sida bo'lmasligi mumkin
+      xpack.ml.enabled: "false"
     ulimits:
       nofile:
         soft: 65535
@@ -59,7 +62,10 @@ services:
     # upstream arxivlangan. Silo: MinIO'ning qo'llab-quvvatlanayotgan forki, S3 API, MINIO_* env
     # va disk formati bir xil. Tegni yangilashdan oldin: https://github.com/pgsty/silo/releases
     image: pgsty/silo:RELEASE.2026-08-06T00-00-00Z
-    command: server /data --console-address ":9001"
+    # Image'dagi entrypoint shell skript (glibc bash) x86-64-v2 CPU talab qiladi, eskiz VPS
+    # CPU'sida yo'q ("Fatal glibc error"). silo binary'si statik — uni to'g'ridan-to'g'ri ishga tushiramiz.
+    entrypoint: ["/usr/bin/silo"]
+    command: ["server", "/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}

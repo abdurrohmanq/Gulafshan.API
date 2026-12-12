@@ -13,6 +13,8 @@ ssl_session_timeout 1d;
 ssl_session_tickets off;
 
 server_tokens off;
+# Uzun subdomen nomlari (identity.gulafshon.uz) uchun; standart 32 ba'zi CPU'larda yetmaydi
+server_names_hash_bucket_size 64;
 client_max_body_size 50m;
 
 gzip on;
