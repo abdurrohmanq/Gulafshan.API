@@ -1,0 +1,80 @@
+# master/main'ga push -> Docker image -> GitHub Container Registry (ghcr.io) -> serverda yangilash.
+#
+# Kerakli sozlamalar (repo Settings -> Secrets and variables -> Actions):
+#   Secrets:   DEPLOY_HOST (server IP), DEPLOY_USER (masalan: deploy), DEPLOY_SSH_KEY (private kalit)
+#   Variables: DEPLOY_ENABLED = true   (server tayyor bo'lguncha deploy bosqichi o'tkazib yuboriladi)
+name: Build & Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/abdurrohmanq/gulafshan-api
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: src
+          file: src/Gulafshan.API/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # deploy/ papkasidagi compose, nginx va skriptlarni serverga ko'chirish (.env tegilmaydi)
+      - name: Deploy fayllarini yuborish
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "deploy/docker-compose.prod.yml,deploy/nginx,deploy/scripts"
+          target: /opt/gulafshan
+          strip_components: 1
+
+      - name: Serverda yangilash
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/gulafshan
+            docker compose pull api
+            docker compose up -d api
+            # nginx shablonlari o'zgargan bo'lsa nginx qayta ishga tushadi
+            H=$(cat nginx/templates/* | sha256sum)
+            if [ "$H" != "$(cat .nginx.hash 2>/dev/null)" ]; then docker compose up -d --force-recreate nginx; echo "$H" > .nginx.hash; fi
+            docker image prune -f

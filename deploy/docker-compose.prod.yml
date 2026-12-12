@@ -1,0 +1,180 @@
+# Gulafshan production stack. Serverda: /opt/gulafshan
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d
+# Batafsil: deploy/README.md
+#
+# Faqat nginx tashqariga port ochadi (80, 443). Postgres, Elasticsearch, MinIO
+# va API'lar ichki docker tarmog'ida, internetdan to'g'ridan-to'g'ri kirib bo'lmaydi.
+
+name: gulafshan
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging: *logging
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs -u elastic:$${ELASTIC_PASSWORD} http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+    logging: *logging
+
+  minio:
+    image: quay.io/minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_data:/data
+    # MinIO konsoli faqat serverning o'zida: ssh -L 9001:127.0.0.1:9001 user@server
+    ports:
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    logging: *logging
+
+  identity-api:
+    image: ghcr.io/abdurrohmanq/gulafshan-identity-api:${IDENTITY_TAG:-latest}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=GulafshanIdentityDb;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Jwt__Issuer: "https://identity.${DOMAIN}"
+      Cors__AllowedOrigins__0: "https://${DOMAIN}"
+      Cors__AllowedOrigins__1: "https://www.${DOMAIN}"
+      AdminUser__Email: ${ADMIN_EMAIL}
+      AdminUser__Password: ${ADMIN_PASSWORD}
+      SuperAdmin__Email: ${SUPERADMIN_EMAIL}
+      SuperAdmin__Password: ${SUPERADMIN_PASSWORD}
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Telegram__BotUsername: ${TELEGRAM_BOT_USERNAME}
+      Telegram__BotToken: ${TELEGRAM_BOT_TOKEN}
+      GulafshanApi: "https://api.${DOMAIN}"
+    volumes:
+      # RSA imzo kaliti. Birinchi ishga tushishda avtomatik yaratiladi.
+      # Bu volume yo'qolsa, barcha berilgan tokenlar bekor bo'ladi — backup qiling.
+      - identity_keys:/app/keys
+      - identity_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    image: ghcr.io/abdurrohmanq/gulafshan-api:${API_TAG:-latest}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=GulafshanDb;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Jwt__Authority: "https://identity.${DOMAIN}"
+      Cors__AllowedOrigins__0: "https://${DOMAIN}"
+      Cors__AllowedOrigins__1: "https://www.${DOMAIN}"
+      Storage__Endpoint: "minio:9000"
+      Storage__AccessKey: ${MINIO_ROOT_USER}
+      Storage__SecretKey: ${MINIO_ROOT_PASSWORD}
+      Storage__PublicEndpoint: "https://media.${DOMAIN}"
+      Storage__UseSSL: "false"
+      Elasticsearch__Uri: "http://elasticsearch:9200"
+      Elasticsearch__Username: elastic
+      Elasticsearch__Password: ${ELASTIC_PASSWORD}
+      Yandex__GeocoderApiKey: ${YANDEX_GEOCODER_API_KEY}
+      Payme__MerchantId: ${PAYME_MERCHANT_ID}
+      Payme__MerchantKey: ${PAYME_MERCHANT_KEY}
+      Payme__CashboxKey: ${PAYME_CASHBOX_KEY:-}
+      Payme__CheckoutBaseUrl: ${PAYME_CHECKOUT_BASE_URL:-https://checkout.paycom.uz}
+      Payme__ReturnUrl: "https://${DOMAIN}/orders"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    image: ghcr.io/abdurrohmanq/gulafshan-web:${WEB_TAG:-latest}
+    restart: unless-stopped
+    logging: *logging
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      # Shablonlarda faqat ${DOMAIN} almashtiriladi, nginx'ning $host kabi o'zgaruvchilari tegilmaydi
+      NGINX_ENVSUBST_FILTER: "^DOMAIN$"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    # Har 6 soatda reload — certbot yangilagan sertifikat qayta o'qiladi
+    command: /bin/sh -c 'while :; do sleep 6h; nginx -s reload; done & exec /docker-entrypoint.sh nginx -g "daemon off;"'
+    depends_on:
+      - web
+      - api
+      - identity-api
+      - minio
+    restart: unless-stopped
+    logging: *logging
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  postgres_data:
+  elasticsearch_data:
+  minio_data:
+  identity_keys:
+  identity_logs:
