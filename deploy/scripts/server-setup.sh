@@ -9,9 +9,13 @@ set -euo pipefail
 DEPLOY_USER="${1:?foydalanuvchi nomi kerak, masalan: deploy}"
 SSH_PUBKEY="${2:?public SSH kalit kerak}"
 
+# apt hech narsa so'ramasin (klaviatura, config fayllar va h.k.) — standart javoblar olinadi
+export DEBIAN_FRONTEND=noninteractive
+APT_OPTS=(-y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+
 apt-get update
-apt-get -y upgrade
-apt-get -y install ca-certificates curl ufw fail2ban unattended-upgrades
+apt-get "${APT_OPTS[@]}" upgrade
+apt-get "${APT_OPTS[@]}" install ca-certificates curl ufw fail2ban unattended-upgrades
 
 # Docker (rasmiy repo)
 if ! command -v docker >/dev/null; then
@@ -21,7 +25,7 @@ if ! command -v docker >/dev/null; then
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
     > /etc/apt/sources.list.d/docker.list
   apt-get update
-  apt-get -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  apt-get "${APT_OPTS[@]}" install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
 
 # Deploy foydalanuvchisi
@@ -37,12 +41,19 @@ chmod 600 "/home/$DEPLOY_USER/.ssh/authorized_keys"
 #   passwd <user> && usermod -aG sudo <user>
 
 # SSH: faqat kalit bilan, root kira olmaydi
-cat > /etc/ssh/sshd_config.d/99-gulafshan.conf <<'CONF'
+# sshd birinchi topilgan qiymatni oladi: 50-cloud-init.conf (PasswordAuthentication yes)
+# dan oldin o'qilishi uchun fayl nomi 00- bilan boshlanadi.
+rm -f /etc/ssh/sshd_config.d/99-gulafshan.conf
+cat > /etc/ssh/sshd_config.d/00-gulafshan.conf <<'CONF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
 CONF
-systemctl reload ssh || systemctl reload sshd
+mkdir -p /run/sshd   # ssh.socket rejimida bu papka faqat ulanish paytida yaratiladi
+sshd -t
+# Ubuntu 24.04: ssh.socket ishlatiladi, har yangi ulanish config'ni qayta o'qiydi, reload shart emas.
+# Eski usuldagi serverlarda ssh.service faol bo'lsa reload qilamiz.
+if systemctl is-active --quiet ssh; then systemctl reload ssh; fi
 
 # Firewall
 ufw default deny incoming

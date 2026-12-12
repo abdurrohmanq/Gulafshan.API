@@ -175,9 +175,27 @@ services:
     restart: unless-stopped
     logging: *logging
 
+  # Konteynerlarni boshqarish paneli: https://<server-ip>:${PORTAINER_PORT:-9443}
+  # Internetga ochiq (Docker portlari ufw'ni chetlab o'tadi), shuning uchun:
+  #  - admin paroli fayldan beriladi: ochiq "birinchi admin yaratish" oynasi bo'lmaydi,
+  #    5 daqiqalik timeout ham yo'q. Login: admin
+  #  - fayl: /opt/gulafshan/portainer_admin_password (chmod 600, kamida 12 belgi)
+  portainer:
+    image: portainer/portainer-ce:lts
+    command: --admin-password-file /run/secrets/portainer_admin_password
+    ports:
+      - "${PORTAINER_PORT:-9443}:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+      - ./portainer_admin_password:/run/secrets/portainer_admin_password:ro
+    restart: unless-stopped
+    logging: *logging
+
 volumes:
   postgres_data:
   elasticsearch_data:
   minio_data:
   identity_keys:
   identity_logs:
+  portainer_data:

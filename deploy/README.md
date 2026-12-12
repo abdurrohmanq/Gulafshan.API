@@ -4,11 +4,11 @@ Bitta VPS (Ubuntu 24.04, 4 vCPU / 8 GB) ustida Docker Compose bilan butun tizim:
 
 ```
 Internet -> nginx (80/443, Let's Encrypt)
-  gulafshan.uz           -> web (Angular, gulafshan-web repo)
-  www.gulafshan.uz       -> 301 gulafshan.uz
-  api.gulafshan.uz       -> api:8080 (+ /hubs/ SignalR WebSocket)
-  identity.gulafshan.uz  -> identity-api:8080
-  media.gulafshan.uz     -> minio:9000 (faqat GET/HEAD)
+  gulafshon.uz           -> web (Angular, gulafshan-web repo)
+  www.gulafshon.uz       -> 301 gulafshon.uz
+  api.gulafshon.uz       -> api:8080 (+ /hubs/ SignalR WebSocket)
+  identity.gulafshon.uz  -> identity-api:8080
+  media.gulafshon.uz     -> minio:9000 (faqat GET/HEAD)
 Ichki tarmoq: postgres, elasticsearch, minio (tashqariga port yo'q)
 ```
 
@@ -31,10 +31,10 @@ Server faqat tayyor image'ni tortadi (serverda build yo'q).
 Domen panelida A yozuvlari, hammasi server IP'siga:
 
 ```
-gulafshan.uz, www, api, identity, media  ->  <server-ip>
+gulafshon.uz, www, api, identity, media  ->  <server-ip>
 ```
 
-Tekshirish: `nslookup api.gulafshan.uz`
+Tekshirish: `nslookup api.gulafshon.uz`
 
 ## 2. Serverni tayyorlash (bir marta)
 
@@ -67,7 +67,7 @@ Parol yaratish: `openssl rand -base64 32 | tr -d '/+=' | cut -c1-32`
 - `TELEGRAM_BOT_TOKEN`: prod uchun **alohida bot** (BotFather). Bot polling bilan ishlaydi,
   bitta tokenni lokal dev va prod birga ishlatsa login buziladi.
 - `PAYME_*`: Payme kabinetidan prod kalitlar. Kabinetda endpoint:
-  `https://api.gulafshan.uz/api/v1/payme/merchant`
+  `https://api.gulafshon.uz/api/v1/payme/merchant`
 - `YANDEX_GEOCODER_API_KEY`: yangi kalit.
 - Admin parollari, Postgres, Elasticsearch, MinIO parollari: yangi, kuchli.
 
@@ -110,9 +110,9 @@ docker compose logs -f api identity-api
 Sertifikatni `certbot` konteyneri o'zi yangilaydi, nginx har 6 soatda reload qiladi.
 
 Tekshirish:
-- `https://gulafshan.uz` ochiladi, `/orders` kabi sahifani yangilaganda ham ishlaydi
-- `https://identity.gulafshan.uz/.well-known/openid-configuration` -> `issuer` https bilan
-- Login, mahsulot rasmi yuklash (media.gulafshan.uz), bildirishnomalar (SignalR)
+- `https://gulafshon.uz` ochiladi, `/orders` kabi sahifani yangilaganda ham ishlaydi
+- `https://identity.gulafshon.uz/.well-known/openid-configuration` -> `issuer` https bilan
+- Login, mahsulot rasmi yuklash (media.gulafshon.uz), bildirishnomalar (SignalR)
 - Payme: avval `PAYME_CHECKOUT_BASE_URL=https://test.paycom.uz` va test kalit bilan sinang
 
 ## 7. Backup
