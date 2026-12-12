@@ -55,7 +55,10 @@ services:
     logging: *logging
 
   minio:
-    image: quay.io/minio/minio:latest
+    # Rasmiy MinIO image'lari endi tarqatilmaydi (Docker Hub o'chirilgan, quay.io login so'raydi),
+    # upstream arxivlangan. Silo: MinIO'ning qo'llab-quvvatlanayotgan forki, S3 API, MINIO_* env
+    # va disk formati bir xil. Tegni yangilashdan oldin: https://github.com/pgsty/silo/releases
+    image: pgsty/silo:RELEASE.2026-08-06T00-00-00Z
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -66,7 +69,7 @@ services:
     ports:
       - "127.0.0.1:9001:9001"
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5

@@ -151,4 +151,5 @@ ssh -L 9001:127.0.0.1:9001 deploy@<server-ip>   # keyin http://localhost:9001
   nusxasi. Restart paytida kutilayotgan Telegram loginlar bekor bo'ladi.
 - Identity: email yuborish hali stub (faqat log). Parolni tiklash va email tasdiqlash ishlamaydi.
 - DataProtection kalitlari konteyner ichida: restartdan keyin eski reset-tokenlar yaroqsiz.
-- MinIO `quay.io/minio/minio:latest` ishlatadi (dev compose bilan bir xil).
+- Media storage: `pgsty/silo` (MinIO forki). Rasmiy MinIO image'lari endi yuklab bo'lmaydi.
+  Yangi relizlarni vaqti-vaqti bilan tekshirib, `docker-compose.prod.yml` dagi tegni yangilang.
